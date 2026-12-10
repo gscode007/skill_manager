@@ -4,6 +4,7 @@ import { Command, Option } from "commander";
 import { TOOL_IDS } from "../core/adapters/index.ts";
 import { getInventory, groupSkills } from "../core/inventory.ts";
 import { defaultEnv, tildify } from "../core/paths.ts";
+import { find, recordLastSearch, type FindMode, type FindResult } from "../core/scout.ts";
 import type { ToolId } from "../core/types.ts";
 
 const program = new Command()
@@ -61,6 +62,66 @@ program
     out.push(`${total} skills total. Project: ${tildify(inv.projectDir, env.home)}. Use --long for descriptions, --json for scripts.`);
     process.stdout.write(out.join("\n") + "\n");
   });
+
+program
+  .command("find")
+  .description("search GitHub for skills that fit a plain-English description")
+  .argument("<description...>", "what you want the skill to do")
+  .option("--queries <list>", "search phrasings to use instead of expanding the description (separate with ;)")
+  .option("--no-llm", "no LLM calls: return raw candidates for the caller (e.g. Claude in-session) to rank")
+  .option("--limit <n>", "max results", (v) => Number.parseInt(v, 10))
+  .option("--project-dir <dir>", "project whose project-scoped skills count as installed", process.cwd())
+  .option("--json", "machine-readable output")
+  .action(
+    async (
+      words: string[],
+      opts: { queries?: string; llm: boolean; limit?: number; projectDir: string; json?: boolean },
+    ) => {
+      const env = defaultEnv(opts.projectDir);
+      const query = words.join(" ");
+      const inv = await getInventory(env);
+      const mode: FindMode | undefined = opts.llm ? undefined : "raw";
+      const progress = opts.json ? undefined : (m: string) => process.stderr.write(`  … ${m}\n`);
+      const r = await find(env, {
+        query,
+        ...(opts.queries ? { queries: opts.queries.split(";") } : {}),
+        ...(mode ? { mode } : {}),
+        ...(opts.limit ? { limit: opts.limit } : {}),
+        installed: inv.tools.flatMap((t) => t.skills),
+        ...(progress ? { onProgress: progress } : {}),
+      });
+      await recordLastSearch(env, r);
+      if (opts.json) {
+        process.stdout.write(JSON.stringify(r, null, 2) + "\n");
+        return;
+      }
+      process.stdout.write(formatFind(r) + "\n");
+    },
+  );
+
+function formatFind(r: FindResult): string {
+  const out: string[] = [];
+  const modeNote =
+    r.mode === "llm" ? "ranked by LLM" : r.mode === "raw" ? "raw candidates, unranked by LLM" : "heuristic ranking (no ANTHROPIC_API_KEY)";
+  out.push(`Skills for "${r.query}"  (${modeNote}; ${r.considered} candidates read in ${(r.elapsedMs / 1000).toFixed(1)}s)`);
+  out.push("");
+  r.results.forEach((c, i) => {
+    const stars = c.meta ? `★${c.meta.stars}` : "★?";
+    const updated = c.meta ? `updated ${c.meta.pushedAt.slice(0, 10)}` : "";
+    const tag = c.upgrade ? "  [update available]" : "";
+    out.push(`${String(i + 1).padStart(2)}. ${c.name}  [${c.tools.join(", ")}]  ${c.repo} ${stars} ${updated}  rel ${c.relevance}${tag}`);
+    out.push(`    ${c.why}`);
+    out.push(`    ${c.url}`);
+  });
+  if (!r.results.length) out.push(r.suggestion ?? "No matches.");
+  if (r.alreadyInstalled.length) {
+    out.push("");
+    out.push(`Already installed (left out): ${r.alreadyInstalled.map((c) => (c.installed?.as === c.name ? c.name : `${c.name} as ${c.installed?.as}`)).join(", ")}`);
+  }
+  for (const w of r.warnings) out.push(`note: ${w}`);
+  if (r.results.length) out.push(`\nInstall with: skills install <n>`);
+  return out.join("\n");
+}
 
 function wrap(items: string[], width: number, indent: string): string[] {
   const lines: string[] = [];

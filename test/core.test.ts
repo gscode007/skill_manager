@@ -141,7 +141,7 @@ describe("adapters against a synthetic home", () => {
 
   it("accepts() matches skill format to tool", () => {
     const [cc, codex, cursor] = createAdapters(env);
-    const md = { name: "x", format: "skill-md", repo: "o/r", pathInRepo: "x" } as const;
+    const md = { name: "x", format: "skill-md", repo: "o/r", pathInRepo: "x", ref: "HEAD" } as const;
     const mdc = { ...md, format: "cursor-mdc" } as const;
     expect([cc!.accepts(md), codex!.accepts(md), cursor!.accepts(md)]).toEqual([true, true, false]);
     expect([cc!.accepts(mdc), codex!.accepts(mdc), cursor!.accepts(mdc)]).toEqual([false, false, true]);

@@ -30,12 +30,48 @@ export interface InstalledSkill {
   problems: string[];
 }
 
-/** A skill found by scouting (filled out in Phase 2). */
+/** A skill found by scouting. */
 export interface SkillCandidate {
   name: string;
   format: SkillFormat;
+  /** owner/repo */
   repo: string;
+  /** Skill folder (skill-md) or rule file (cursor-mdc), relative to the repo root. "" = repo root. */
   pathInRepo: string;
+  /** Branch/ref the content was read from ("HEAD" = default branch). */
+  ref: string;
+}
+
+export interface RepoMeta {
+  repo: string;
+  stars: number;
+  pushedAt: string;
+  openIssues: number;
+  fork: boolean;
+  archived: boolean;
+  description: string;
+}
+
+/** A candidate after its SKILL.md (or .mdc) has been fetched and scored. */
+export interface ScoredCandidate extends SkillCandidate {
+  description: string;
+  /** Frontmatter + first ~60 body lines. */
+  excerpt: string;
+  contentHash: string;
+  wellFormed: boolean;
+  sources: string[];
+  tools: ToolId[];
+  url: string;
+  meta?: RepoMeta;
+  relevance: number;
+  maintenance: number;
+  quality: number;
+  score: number;
+  why: string;
+  /** Same name or same content already installed. */
+  installed?: { as: string; tool: ToolId; sameContent: boolean };
+  /** Installed by this tool from the same repo/path, and upstream changed. */
+  upgrade?: boolean;
 }
 
 export interface CheckResult {
