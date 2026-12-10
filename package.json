@@ -1,0 +1,29 @@
+{
+  "name": "skill-manager",
+  "version": "0.1.0",
+  "description": "Scout, inventory, and install AI agent skills across Claude Code, Codex, and Cursor",
+  "scripts": {
+    "skills": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "commander": "^14.0.3",
+    "tsx": "^4.23.15",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "bin": {
+    "skills": "bin/skills.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

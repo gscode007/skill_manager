@@ -17,3 +17,5 @@ desktop.ini
 
 # graphify: the graph is committed (git merge driver), its cache isn't
 graphify-out/cache/
+node_modules/
+dist/
