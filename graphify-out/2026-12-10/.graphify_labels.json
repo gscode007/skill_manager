@@ -1,11 +1,18 @@
 {
   "0": "skill_manager",
-  "1": "skill-manager",
+  "1": "scout.ts",
   "2": "package.json",
-  "3": "core.test.ts",
-  "4": "codex.ts",
+  "3": "cli/index.ts",
+  "4": "CursorAdapter",
   "5": "cursor.ts",
   "6": "claude-code.ts",
   "7": "compilerOptions",
-  "8": "Build: Skill Manager — scout, inventory, and one-word install for AI agent skills"
+  "8": "Build: Skill Manager — scout, inventory, and one-word install for AI agent skills",
+  "9": "scout.test.ts",
+  "10": "state.ts",
+  "11": "types.ts",
+  "12": "ToolAdapter",
+  "13": "CodexAdapter",
+  "14": "core.test.ts",
+  "15": "Scope"
 }

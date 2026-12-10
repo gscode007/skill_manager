@@ -108,21 +108,62 @@ export async function loadLastSearch(env: Env): Promise<LastSearch | undefined> 
   return readJson<LastSearch>(lastSearchFile(env));
 }
 
-/** One skill this tool installed (written in Phase 3; read by scout to spot upgrades). */
+/** One skill this tool installed. */
 export interface ManifestEntry {
+  /** Name as installed (may be "<name>-2" after a collision). */
   name: string;
+  /** Name in the upstream frontmatter. */
+  upstreamName: string;
   tool: ToolId;
   scope: Scope;
+  /** Installed folder (skill-md) or file (cursor-mdc). */
   path: string;
+  format: SkillFormat;
+  source: "github" | "local";
+  /** owner/repo for github; absolute source path for local. */
   repo: string;
   pathInRepo: string;
+  ref: string;
+  /** Pinned commit SHA ("local" for local sources). */
   sha: string;
+  /** Git tree SHA of the skill folder at `sha`: an update check compares only this. */
+  treeSha?: string;
+  /** Hash of the upstream SKILL.md/.mdc (as scout computes it), to spot upgrades in search results. */
   contentHash: string;
+  /** sha256 per file, relative to the skill folder, to summarise what an update changes. */
+  files: Record<string, string>;
   installedAt: string;
-  scanVerdict: string;
+  scanVerdict: "clean" | "flagged-approved";
 }
 
+const manifestFile = (env: Env) => path.join(stateDir(env), "manifest.json");
+
 export async function loadManifest(env: Env): Promise<ManifestEntry[]> {
-  const m = await readJson<{ skills?: ManifestEntry[] }>(path.join(stateDir(env), "manifest.json"));
+  const m = await readJson<{ skills?: ManifestEntry[] }>(manifestFile(env));
   return m?.skills ?? [];
+}
+
+export async function saveManifest(env: Env, skills: ManifestEntry[]): Promise<void> {
+  await writeJson(manifestFile(env), { version: 1, skills });
+}
+
+/**
+ * A flagged download waiting for the user's go-ahead. Approval (`--yes`) applies only to this
+ * exact quarantined copy: its digest must still match what was scanned and shown.
+ */
+export interface PendingApproval {
+  sourceKey: string;
+  quarantineDir: string;
+  digest: string;
+  createdAt: string;
+}
+
+const pendingFile = (env: Env) => path.join(stateDir(env), "pending.json");
+
+export async function loadPending(env: Env): Promise<PendingApproval[]> {
+  return (await readJson<PendingApproval[]>(pendingFile(env))) ?? [];
+}
+
+export async function savePending(env: Env, p: PendingApproval[]): Promise<void> {
+  await writeJson(pendingFile(env), p);
 }

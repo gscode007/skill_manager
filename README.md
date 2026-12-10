@@ -2,7 +2,7 @@
 
 Scout, inventory, and install AI agent skills across Claude Code, Codex, and Cursor.
 
-Status: **Phase 1 (inventory)** and **Phase 2 (scout)** done. Install, the Claude Code skill and the widget come in later phases. See `BUILD_PROMPT.md`.
+Status: Phases 1–3 done (inventory, scout, install/update/uninstall with security scan). The Claude Code skill and the widget come next. See `BUILD_PROMPT.md`.
 
 ## Setup
 
@@ -28,6 +28,16 @@ Needs Node 20 or newer. There is no build step: `bin/skills.js` runs the TypeScr
 | `skills find "<description>" --queries "a;b;c"` | Use these search phrasings instead of expanding the description |
 | `skills find "<description>" --no-llm --json` | Raw candidates (up to 25, heuristic scores and SKILL.md excerpts) for Claude to rank in-session, at no API cost |
 
+| `skills install <n\|name\|github-url\|path>` | Install a result from the last `find`, a GitHub folder URL, or a local skill folder / `.mdc` file. Bare `install` takes the only result |
+| `skills install … --project` / `--tool <id>` | Install into the current project / for a specific tool |
+| `skills install … --yes` | Go ahead with a halted install **you have reviewed** (see Approvals) |
+| `skills install … --cancel` | Drop a halted install and delete its quarantined copy |
+| `skills install … --on-collision keep\|replace\|rename` | What to do when a skill with that name exists |
+| `skills update <name>` / `--all` / `--check` | Update skills this tool installed (re-scanned first); `--check` only reports |
+| `skills uninstall <name> [--tool <id>] [--force]` | Move to `~/.skill-manager/trash/`. Only skills this tool installed, unless `--force` |
+
+Exit codes: `0` done, `1` error, `2` halted for your go-ahead, `3` a choice is needed (name collision, ambiguous target or tool).
+
 Skills with broken frontmatter are marked `[!]`, with the reason. `find` saves its numbered list to `~/.skill-manager/last-search.json` so a later `install 2` resolves.
 
 ## How `find` works
@@ -45,6 +55,37 @@ Skills with broken frontmatter are marked `[!]`, with the reason. `find` saves i
 6. **Already installed** (same content, or same name as anything in `skills list`) is left out and named on one line. The exception: a skill this tool installed whose upstream changed is shown as `[update available]`.
 
 GitHub responses and fetched files are cached for 24h in `~/.skill-manager/cache/`. On a 403/429 rate limit the client waits once if the reset is under 8s. Otherwise it skips that source and reports it in a `note:` line.
+
+## How `install` works
+
+1. **Resolve the target**: a number or name from `last-search.json`, a GitHub URL (`/tree/<ref>/<path>`, `/blob/<ref>/<path>/SKILL.md`, or a repo root), or a local path.
+2. **Pick the tool**: one of the tools whose adapter accepts the format and that is installed on this machine. If several fit (Claude Code and Codex both take `SKILL.md`), it installs for Claude Code, the tool you're using; `--tool` overrides. Cursor rules need `--project` (Cursor has no file-based global location).
+3. **Quarantine**: the ref is resolved to a commit SHA and **only the skill's folder** is downloaded at that SHA into `~/.skill-manager/quarantine/`. Nothing there is ever executed. Symlinks and submodules are skipped. Limits: 300 files, 2 MB per file, 10 MB in total. Paths that would escape the folder are refused.
+4. **Security scan**: static rules over every file (table below) decide the verdict. With `ANTHROPIC_API_KEY` set, `claude-sonnet-5-5` also writes the 3–5 line summary, with server-side refusal fallback enabled. That review can **add** concerns (which halts) but can never clear a static finding, so a skill's own text can't talk its way past the scan. The summary is always shown.
+   - **Clean** (plain instructions, or scripts with no risky calls): installs straight away.
+   - **Flagged**: halts, lists each flagged item with file:line, the matching text and why it matters, and installs nothing. Dependencies are listed, never installed.
+5. **Name collisions**: shows both skills and waits for `--on-collision`. `keep` does nothing. `replace` moves the existing one to trash (never a plugin's). `rename` installs as `<name>-2` and rewrites `name:` in its frontmatter so the two don't clash.
+6. **Install and verify**: moves the folder from quarantine into place, then runs the adapter's `postInstallCheck` (file exists, frontmatter parses) and confirms it appears in `skills list`. If either fails, the new copy goes to trash. Then it records the skill in `manifest.json`: name, upstream name, tool, scope, path, source repo, path in repo, ref, commit SHA, folder tree SHA, content hash, per-file sha256, install time, scan verdict.
+
+**Approvals.** A halt saves the quarantined copy and its digest in `pending.json`. `--yes` installs **that exact copy**, and only if its files still match the digest that was scanned and shown. `--yes` on a target that hasn't been halted (or whose copy changed) just downloads, scans and halts again, so it can't be used to skip review. Halts nobody came back to are dropped after 7 days; `--cancel` drops one now.
+
+**Update** compares the folder's git tree SHA at the stored ref with the one recorded (one or two API calls; a repo that moved but didn't touch the skill counts as up to date). If it changed, it downloads the new version into quarantine, lists the changed, added and removed files, and re-scans with the same halt rule. It then swaps it in, keeping the old version in trash.
+
+**Uninstall** moves the folder (or link, or `.mdc`) to `~/.skill-manager/trash/<timestamp>-<name>/`, logs it in `trash/trash.json`, and removes the manifest entry. Plugin and system skills are refused even with `--force`. A symlinked skill has the link moved, never the shared target.
+
+### Scan rules
+
+| Severity | Rule | What it catches |
+|---|---|---|
+| high | `pipe-to-shell`, `encoded-exec` | `curl … \| sh`, `iwr … \| iex`, `bash <(curl …)`, `base64 -d \| sh`, `powershell -enc`, `eval(atob(…))` in any file |
+| high | `prompt-injection`, `hidden-text` | "ignore previous instructions", "don't tell the user"; bidi-override and Unicode tag characters |
+| high | `binary-executable`, `install-hook` | `.exe/.dll/.so/.jar/.wasm`, ELF/MZ headers; `package.json` pre/postinstall scripts |
+| medium | scripts: `network`, `runs-programs`, `secrets-access`, `deletes-files`, `privilege`, `persistence`, `settings-change` | What each script does. A script with none of these is listed as benign |
+| medium | SKILL.md/docs: `settings-change`, `safety-bypass`, `secrets-request`, `acts-unasked`, `installs-packages`, `hidden-instructions` | Instructions to edit settings/permissions/hooks/CLAUDE.md/other skills/shell profiles, skip permission checks, read or send secrets, act without asking, install packages; HTML comments with instructions |
+| medium | `dependencies`, `config-or-hooks`, `obfuscation`, `binary-file` | `package.json`/`requirements.txt`/etc. (listed); shipped settings/hooks/MCP config; base64 blobs, escaped-byte runs, minified code; unknown binaries |
+| info | `network` in docs, `skipped` | Plain mentions of curl/wget; symlinks/submodules not copied |
+
+Measured on this machine's 127 installed Claude Code skills: **9 would halt** (7%). Typical reasons: `pip install` instructions, scripts that call the network or read env vars, a minified bundled JS file. Plain-instruction skills pass.
 
 ## Config (`~/.skill-manager/config.json`, written with defaults on first run)
 
@@ -84,6 +125,9 @@ How each was confirmed:
 - **GitHub sign-in.** `find` uses the gh CLI's token (`gh auth token`, or `GH_TOKEN`/`GITHUB_TOKEN`) for direct REST calls, not a `gh` process per request: same auth, less overhead. Not signed in, it still works from curated lists and repo search, but GitHub allows no code search and only 60 API calls/hour. Run `gh auth login` for full results.
 - **Heuristic ranking is lexical.** Without an API key, a skill that describes the task in different words can be missed, and a skill sharing two loose words can scrape past the bar. Example: `brand-identity` scored 6.1 for "website → design system". LLM mode (`ANTHROPIC_API_KEY`) and skill mode (Claude ranks `--no-llm` output) judge meaning instead.
 - **LLM use in the CLI.** The brief scopes LLM calls to the UI. The CLI also uses them when `ANTHROPIC_API_KEY` is set, because that gives better ranking. `--no-llm` (what the Claude Code skill uses) never calls the API.
+- **The scan is pattern-based.** It can't prove a script safe, only show what it calls. Skills *about* security trip it: `skill-vetter` describes `curl | bash` and is flagged for it. A halt is a prompt to read, not a verdict.
+- **The LLM security summary** (with `ANTHROPIC_API_KEY`) is wired up but was not run during development (no key on the build machine). Without a key the static summary is shown.
+- **Quarantine and trash are never emptied automatically**, except halted copies after 7 days. Clear `~/.skill-manager/trash/` by hand when you're sure.
 - **Freshness** is the repo's last push, not the last commit to the skill's own folder; finding that would cost one API call per candidate.
 
 ## Development
@@ -93,4 +137,4 @@ npm test            # vitest unit tests (synthetic home dir; never touches your 
 npm run typecheck
 ```
 
-Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `github.ts` (REST + raw client, rate limits), `llm.ts` (Haiku expansion/ranking), `state.ts` (config, cache, last-search, manifest). `src/cli/` is the `skills` command.
+Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `github.ts` (REST + raw client, rate limits), `llm.ts` (Haiku expansion/ranking), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.

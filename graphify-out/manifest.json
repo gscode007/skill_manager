@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796887676.8706222,
-    "seen": 1796887679.083958,
-    "ast_hash": "832a03a9983d63247935497e70570b9c",
+    "mtime": 1796888949.1913629,
+    "seen": 1796888963.1504714,
+    "ast_hash": "fed58f15dc98371957e693f1812d1598",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "src/cli/index.ts": {
-    "mtime": 1796887480.4141705,
-    "seen": 1796887679.08394,
-    "ast_hash": "6002e8ccb6e5ca71dedee08965e22cbd",
+    "mtime": 1796888773.2401679,
+    "seen": 1796888963.1504471,
+    "ast_hash": "0881db2c12021fc70908260ce04fd6d6",
     "semantic_hash": ""
   },
   "src/core/adapters/claude-code.ts": {
@@ -120,15 +120,15 @@
     "semantic_hash": ""
   },
   "src/core/github.ts": {
-    "mtime": 1796887296.5431845,
-    "seen": 1796887679.0839472,
-    "ast_hash": "4dd3a790114a08682c4a8ee7c0d33af9",
+    "mtime": 1796888416.0800266,
+    "seen": 1796888963.1504557,
+    "ast_hash": "933d2616d95e66f01aa18e1b02b9c28c",
     "semantic_hash": ""
   },
   "src/core/llm.ts": {
-    "mtime": 1796887399.3658583,
-    "seen": 1796887679.083949,
-    "ast_hash": "19de78517ce481d68230e24aa141706e",
+    "mtime": 1796888563.0476255,
+    "seen": 1796888963.1504588,
+    "ast_hash": "2ee574d0219be207262c875f90441db6",
     "semantic_hash": ""
   },
   "src/core/rank.ts": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/core/state.ts": {
-    "mtime": 1796887270.7142353,
-    "seen": 1796887679.083953,
-    "ast_hash": "16d34c0f0437f0832e6aa7a7e903234d",
+    "mtime": 1796888375.3837688,
+    "seen": 1796888963.1504636,
+    "ast_hash": "fd6c070f5aa3d7fed661131db6bbb4ec",
     "semantic_hash": ""
   },
   "src/core/text.ts": {
@@ -162,9 +162,51 @@
     "semantic_hash": ""
   },
   "test/scout.test.ts": {
-    "mtime": 1796887635.0396974,
-    "seen": 1796887679.0839553,
-    "ast_hash": "7301a01058a0c89ae16da63cf1d1f044",
+    "mtime": 1796888693.0312953,
+    "seen": 1796888963.1504679,
+    "ast_hash": "cad0407f6ba2d1309a07df7951a8bbcf",
+    "semantic_hash": ""
+  },
+  "src/core/download.ts": {
+    "mtime": 1796888448.6744745,
+    "seen": 1796888963.1504529,
+    "ast_hash": "1ae518c249a2839d7a0b427204131812",
+    "semantic_hash": ""
+  },
+  "src/core/install.ts": {
+    "mtime": 1796888773.2401679,
+    "seen": 1796888963.1504567,
+    "ast_hash": "62afe64d5b653a5b16ddb39f47348d84",
+    "semantic_hash": ""
+  },
+  "src/core/scan.ts": {
+    "mtime": 1796888548.987836,
+    "seen": 1796888963.1504612,
+    "ast_hash": "d5aab30382abda70f82e9292f7316ae9",
+    "semantic_hash": ""
+  },
+  "test/fixtures/curl-pipe-skill/scripts/setup.sh": {
+    "mtime": 1796888723.9080174,
+    "seen": 1796888963.150467,
+    "ast_hash": "5135e674a2aff3aa0827fb501bde2442",
+    "semantic_hash": ""
+  },
+  "test/install.test.ts": {
+    "mtime": 1796888881.767626,
+    "seen": 1796888963.1504674,
+    "ast_hash": "92667a2d86e172abb4adfb78bf5901d5",
+    "semantic_hash": ""
+  },
+  "test/fixtures/clean-skill/SKILL.md": {
+    "mtime": 1796888723.8628829,
+    "seen": 1796888963.150472,
+    "ast_hash": "ab9ab7ee49cba20bcca6582f7c929eba",
+    "semantic_hash": ""
+  },
+  "test/fixtures/curl-pipe-skill/SKILL.md": {
+    "mtime": 1796888723.8881152,
+    "seen": 1796888963.1504726,
+    "ast_hash": "f42c12a624451f339d6439a392cb76b9",
     "semantic_hash": ""
   }
 }

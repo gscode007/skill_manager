@@ -59,10 +59,13 @@ export class GitHub {
     this.maxWaitMs = o.maxWaitMs ?? 8000;
   }
 
-  /** GET an api.github.com path (with query string). Cached. Retries once on a short rate-limit wait. */
-  async api<T>(pathAndQuery: string, what = pathAndQuery): Promise<T> {
+  /**
+   * GET an api.github.com path (with query string). Cached unless `fresh`.
+   * Retries once on a short rate-limit wait.
+   */
+  async api<T>(pathAndQuery: string, what = pathAndQuery, fresh = false): Promise<T> {
     const key = `api:${pathAndQuery}`;
-    const hit = await this.cache?.get<T>(key);
+    const hit = fresh ? undefined : await this.cache?.get<T>(key);
     if (hit !== undefined) {
       this.calls.cached++;
       return hit;
@@ -125,6 +128,40 @@ export class GitHub {
     return toRepoMeta(r);
   }
 
+  /** Resolve a ref (branch, tag, HEAD) to its current commit and root tree SHA. Never cached: used for pinning and update checks. */
+  async commit(repo: string, ref: string): Promise<{ sha: string; tree: string }> {
+    const c = await this.api<{ sha: string; commit: { tree: { sha: string } } }>(
+      `/repos/${repo}/commits/${encodeURIComponent(ref)}`,
+      `commit ${repo}@${ref}`,
+      true,
+    );
+    return { sha: c.sha, tree: c.commit.tree.sha };
+  }
+
+  /** Recursive tree at an immutable commit SHA (safe to cache), with entry types and object SHAs. */
+  async treeEntries(repo: string, sha: string): Promise<{ entries: TreeEntry[]; truncated: boolean }> {
+    const t = await this.api<{ tree: TreeEntry[]; truncated?: boolean }>(
+      `/repos/${repo}/git/trees/${sha}?recursive=1`,
+      `tree ${repo}@${sha.slice(0, 7)}`,
+    );
+    return { entries: t.tree, truncated: !!t.truncated };
+  }
+
+  /** One directory listing via the contents API (fallback when a recursive tree is truncated). */
+  async contents(repo: string, sha: string, dir: string): Promise<{ path: string; type: string; sha: string; size: number }[]> {
+    const p = dir.split("/").map(encodeURIComponent).join("/");
+    return this.api(`/repos/${repo}/contents/${p}?ref=${sha}`, `contents ${repo}/${dir}`);
+  }
+
+  /** Raw bytes of a file at a commit. Uncached (installs are rare and the content is immutable). */
+  async rawBytes(repo: string, sha: string, filePath: string): Promise<Buffer> {
+    this.calls.raw++;
+    const url = `https://raw.githubusercontent.com/${repo}/${sha}/${filePath.split("/").map(encodeURIComponent).join("/")}`;
+    const res = await this.f(url, { headers: { "User-Agent": "skill-manager" }, signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw new Error(`raw ${res.status} for ${repo}/${filePath}`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+
   /** Every file path in a repo (recursive tree at ref). */
   async tree(repo: string, ref = "HEAD"): Promise<string[]> {
     const t = await this.api<{ tree: { path: string; type: string }[]; truncated?: boolean }>(
@@ -133,6 +170,14 @@ export class GitHub {
     );
     return t.tree.filter((e) => e.type === "blob").map((e) => e.path);
   }
+}
+
+export interface TreeEntry {
+  path: string;
+  type: "blob" | "tree" | "commit";
+  mode?: string;
+  sha: string;
+  size?: number;
 }
 
 export interface GhRepo {

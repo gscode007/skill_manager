@@ -227,15 +227,20 @@ describe("markInstalled", () => {
     const manifest = [
       {
         name: "pdf",
+        upstreamName: "pdf",
         tool: "claude-code" as const,
         scope: "global" as const,
         path: dir,
+        format: "skill-md" as const,
+        source: "github" as const,
         repo: "b/pdf",
         pathInRepo: "skills/pdf",
+        ref: "HEAD",
         sha: "s",
         contentHash: "old",
+        files: {},
         installedAt: "",
-        scanVerdict: "clean",
+        scanVerdict: "clean" as const,
       },
     ];
     const out = await markInstalled([same, named, other], [inst], manifest);

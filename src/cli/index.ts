@@ -5,6 +5,7 @@ import { TOOL_IDS } from "../core/adapters/index.ts";
 import { getInventory, groupSkills } from "../core/inventory.ts";
 import { defaultEnv, tildify } from "../core/paths.ts";
 import { find, recordLastSearch, type FindMode, type FindResult } from "../core/scout.ts";
+import { cancelPending, install, uninstall, update, type CollisionChoice, type ScanResult } from "../core/install.ts";
 import type { ToolId } from "../core/types.ts";
 
 const program = new Command()
@@ -121,6 +122,117 @@ function formatFind(r: FindResult): string {
   for (const w of r.warnings) out.push(`note: ${w}`);
   if (r.results.length) out.push(`\nInstall with: skills install <n>`);
   return out.join("\n");
+}
+
+const progressTo = (json?: boolean) => (json ? undefined : (m: string) => process.stderr.write(`  … ${m}\n`));
+const onlyDefined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+
+/** 0 = done, 2 = halted for approval, 3 = a choice is needed (collision, ambiguous target). */
+function exitFor(status: string): number {
+  return status === "halted" ? 2 : status === "collision" || status === "needs-choice" ? 3 : 0;
+}
+
+program
+  .command("install")
+  .description("install a skill: a number or name from the last `find`, a GitHub URL, or a local path")
+  .argument("[target]", "result number, skill name, GitHub URL or local path (empty = the only result of the last search)")
+  .option("--project", "install into the project instead of globally")
+  .addOption(new Option("--tool <id>", "which tool to install for").choices(TOOL_IDS))
+  .option("--yes", "go ahead with a halted install you've reviewed (applies only to that downloaded copy)")
+  .option("--cancel", "drop a halted install and delete its quarantined copy")
+  .addOption(new Option("--on-collision <choice>", "if a skill with that name exists").choices(["keep", "replace", "rename"]))
+  .option("--project-dir <dir>", "project for --project", process.cwd())
+  .option("--json", "machine-readable output")
+  .action(async (target: string | undefined, opts: { project?: boolean; tool?: ToolId; yes?: boolean; cancel?: boolean; onCollision?: CollisionChoice; projectDir: string; json?: boolean }) => {
+    const env = defaultEnv(opts.projectDir);
+    if (opts.cancel) {
+      const had = await cancelPending(env, target);
+      const message = had ? "Cancelled; the quarantined copy was deleted." : "Nothing was waiting for approval for that target.";
+      process.stdout.write((opts.json ? JSON.stringify({ status: had ? "cancelled" : "nothing-pending", message }) : message) + "\n");
+      return;
+    }
+    const r = await install(
+      env,
+      onlyDefined({
+        target,
+        scope: opts.project ? ("project" as const) : ("global" as const),
+        tool: opts.tool,
+        yes: opts.yes,
+        onCollision: opts.onCollision,
+        onProgress: progressTo(opts.json),
+      }),
+    );
+    if (opts.json) process.stdout.write(JSON.stringify(r, null, 2) + "\n");
+    else {
+      const out: string[] = [];
+      if ("scan" in r) out.push(...formatScan(r.scan));
+      if (r.status === "collision") {
+        out.push(`Name collision for ${r.name} (${r.tool}):`);
+        out.push(`  existing: ${tildify(r.existing.path, env.home)}${r.existing.managedByUs ? " (installed by skill-manager)" : ""}${r.existing.readOnly ? " (read-only)" : ""}`);
+        out.push(`            ${r.existing.description || "(no description)"}`);
+        out.push(`  incoming: ${r.incoming.source}`);
+        out.push(`            ${r.incoming.description || "(no description)"}`);
+      }
+      if (r.status === "needs-choice") out.push(r.message, ...r.choices.map((c) => `  ${c}`));
+      else out.push(r.message);
+      process.stdout.write(out.join("\n") + "\n");
+    }
+    process.exitCode = exitFor(r.status);
+  });
+
+program
+  .command("update")
+  .description("update skills installed by skill-manager (re-scanned before replacing)")
+  .argument("[name]", "skill to update")
+  .option("--all", "every skill skill-manager installed")
+  .option("--check", "only report which have upstream changes")
+  .option("--yes", "go ahead with a halted update you've reviewed")
+  .option("--json", "machine-readable output")
+  .action(async (name: string | undefined, opts: { all?: boolean; check?: boolean; yes?: boolean; json?: boolean }) => {
+    const env = defaultEnv();
+    const rs = await update(env, onlyDefined({ name, all: opts.all, check: opts.check, yes: opts.yes, onProgress: progressTo(opts.json) }));
+    if (opts.json) process.stdout.write(JSON.stringify(rs, null, 2) + "\n");
+    else {
+      const out: string[] = [];
+      for (const r of rs) {
+        if (r.status === "updated" || r.status === "halted") {
+          out.push(`${r.name}: ${r.changes.length} file change${r.changes.length === 1 ? "" : "s"}: ${r.changes.slice(0, 6).join(", ")}${r.changes.length > 6 ? ", …" : ""}`);
+          out.push(...formatScan(r.scan));
+        }
+        out.push(r.message);
+      }
+      process.stdout.write(out.join("\n") + "\n");
+    }
+    process.exitCode = rs.some((r) => r.status === "halted") ? 2 : rs.some((r) => r.status === "error") ? 1 : 0;
+  });
+
+program
+  .command("uninstall")
+  .description("move a skill to ~/.skill-manager/trash (only skills skill-manager installed, unless --force)")
+  .argument("<name>", "skill to remove")
+  .addOption(new Option("--tool <id>", "which tool's copy").choices(TOOL_IDS))
+  .option("--force", "also remove a skill skill-manager didn't install (never plugin or system skills)")
+  .option("--json", "machine-readable output")
+  .action(async (name: string, opts: { tool?: ToolId; force?: boolean; json?: boolean }) => {
+    const env = defaultEnv();
+    const r = await uninstall(env, onlyDefined({ name, tool: opts.tool, force: opts.force }));
+    if (opts.json) process.stdout.write(JSON.stringify(r, null, 2) + "\n");
+    else process.stdout.write([r.message, ...(r.status === "needs-choice" ? r.choices.map((c) => `  ${c}`) : [])].join("\n") + "\n");
+    process.exitCode = exitFor(r.status);
+  });
+
+function formatScan(s: ScanResult): string[] {
+  const out = [`Security scan: ${s.verdict === "clean" ? "clean" : "FLAGGED"}${s.reviewedBy ? ` (summary by ${s.reviewedBy})` : s.reviewNote ? ` (${s.reviewNote})` : ""}`];
+  out.push(...s.summary.map((l) => `  ${l}`));
+  const flagged = s.findings.filter((f) => f.severity !== "info");
+  if (flagged.length) {
+    out.push("  Flagged items:");
+    for (const f of flagged) {
+      out.push(`   [${f.severity}] ${f.rule}  ${f.file}${f.line ? `:${f.line}` : ""}  ${f.why}`);
+      if (f.excerpt) out.push(`          ${f.excerpt}`);
+    }
+  }
+  return out;
 }
 
 function wrap(items: string[], width: number, indent: string): string[] {
