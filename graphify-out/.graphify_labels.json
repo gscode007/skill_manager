@@ -1,7 +1,7 @@
 {
   "0": "skill_manager",
   "1": "scout.ts",
-  "2": "cli/index.ts",
+  "2": "package.json",
   "3": "scan.ts",
   "4": "skill-manager",
   "5": "clean-skill/SKILL.md",
@@ -11,5 +11,7 @@
   "9": "download.ts",
   "10": "install.ts",
   "11": "setup.sh",
-  "12": "curl-pipe-skill/SKILL.md"
+  "12": "curl-pipe-skill/SKILL.md",
+  "13": "state.ts",
+  "14": "cli/index.ts"
 }

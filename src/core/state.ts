@@ -83,6 +83,8 @@ export class Cache {
 
 export interface LastSearchEntry {
   n: number;
+  /** One-line reason, when the ranker supplied one. */
+  why?: string;
   name: string;
   repo: string;
   pathInRepo: string;
@@ -95,7 +97,12 @@ export interface LastSearchEntry {
 export interface LastSearch {
   query: string;
   at: string;
+  /** The numbered list "install <n>" resolves against. */
   results: LastSearchEntry[];
+  /** Raw candidates from `find --no-llm`, before the caller ranked them with `skills rank`. */
+  candidates?: (LastSearchEntry & { why?: string })[];
+  /** True once `skills rank` has replaced `results` with the caller's choice. */
+  ranked?: boolean;
 }
 
 export const lastSearchFile = (env: Env) => path.join(stateDir(env), "last-search.json");

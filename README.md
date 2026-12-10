@@ -2,7 +2,7 @@
 
 Scout, inventory, and install AI agent skills across Claude Code, Codex, and Cursor.
 
-Status: Phases 1–3 done (inventory, scout, install/update/uninstall with security scan). The Claude Code skill and the widget come next. See `BUILD_PROMPT.md`.
+Status: Phases 1–4 done (inventory, scout, install/update/uninstall with security scan, Claude Code skill). The widget comes next. See `BUILD_PROMPT.md`.
 
 ## Setup
 
@@ -28,6 +28,8 @@ Needs Node 20 or newer. There is no build step: `bin/skills.js` runs the TypeScr
 | `skills find "<description>" --queries "a;b;c"` | Use these search phrasings instead of expanding the description |
 | `skills find "<description>" --no-llm --json` | Raw candidates (up to 25, heuristic scores and SKILL.md excerpts) for Claude to rank in-session, at no API cost |
 
+| `skills rank <n...> [--why "…"]…` / `--none` | After `find --no-llm`: keep these raw candidates, in this order, as the numbered results `install <n>` uses |
+| `skills setup` | Install or refresh the Claude Code skill (`~/.claude/skills/skill-manager/SKILL.md`) |
 | `skills install <n\|name\|github-url\|path>` | Install a result from the last `find`, a GitHub folder URL, or a local skill folder / `.mdc` file. Bare `install` takes the only result |
 | `skills install … --project` / `--tool <id>` | Install into the current project / for a specific tool |
 | `skills install … --yes` | Go ahead with a halted install **you have reviewed** (see Approvals) |
@@ -55,6 +57,29 @@ Skills with broken frontmatter are marked `[!]`, with the reason. `find` saves i
 6. **Already installed** (same content, or same name as anything in `skills list`) is left out and named on one line. The exception: a skill this tool installed whose upstream changed is shown as `[update available]`.
 
 GitHub responses and fetched files are cached for 24h in `~/.skill-manager/cache/`. On a 403/429 rate limit the client waits once if the reset is under 8s. Otherwise it skips that source and reports it in a `note:` line.
+
+## Using it from Claude Code (Phase 4)
+
+```sh
+node bin/skills.js setup        # writes ~/.claude/skills/skill-manager/SKILL.md
+```
+
+Then, in any Claude Code session: "find me a skill that …", then "install 2". Also "show my skills", "any updates?", "uninstall X".
+
+How it works:
+- The skill (template: [skill/SKILL.md](skill/SKILL.md)) runs the CLI by absolute path (`node "<repo>/bin/skills.js" …`), so it works in bash and PowerShell without `npm link`. Re-run `setup` after moving the repo or editing the template. It won't overwrite a `skill-manager` skill it didn't write without `--force`.
+- **Find**: Claude writes 3–5 search phrasings and runs `find … --queries "a;b;c" --no-llm --json`. Each phrasing is scored as its own query (a skill only has to fit one), and the first three drive repo search. The output is compact (up to 15 candidates, at most 3 per repo, excerpts trimmed to 700 characters, about 2–3k tokens) and labelled untrusted.
+- **Rank**: Claude judges relevance from each skill's own text, applies the 0.6/0.2/0.2 rubric, keeps 8 or fewer at relevance 6 or above, and saves its order with `skills rank`. No API key and no API cost: the ranking happens in the session.
+- **Install**: "install 2" means Claude's #2. `install` refuses to resolve a number against an unranked raw list, so a skipped `rank` can't install the wrong thing.
+- **Halts**: the skill tells Claude to show every flagged item and ask; it may add `--yes` only after you say yes for that skill. `--yes` still only approves the exact copy that was scanned (see Approvals).
+
+**First use: run `/skill-manager` once.** On this machine Claude Code lists about 610 skills. Only about 50 get their description in the model's skill list: the first ~33 alphabetically, plus skills you've used. Any others appear as a bare name. A brand-new `skill-manager` (alphabetically around #100) showed as a bare name, so "find me a skill …" went to `find-skills` instead. After one invocation by name (`/skill-manager find me a skill for …`), new sessions listed its description and plain "find me a skill for …" routed to it. The description also says to prefer it over `find-skills`, `skill-scout` and `npx skills`.
+
+**Permissions.** Each CLI call is a Bash command. To skip the prompts, allow `Bash(node "C:/code/projects/skill_manager/bin/skills.js":*)` in your Claude Code settings (or approve it once per session).
+
+Verified 2026-12-10 in real headless sessions (`claude -p`, then `--resume` for the second turn):
+- "find me a skill that helps me write good pull request descriptions" returned 6 ranked results with why-lines.
+- "install 2" in the same session installed Claude's #2 (`write-pull_request`): clean scan, manifest entry, then removed again with `uninstall`.
 
 ## How `install` works
 
@@ -128,6 +153,7 @@ How each was confirmed:
 - **The scan is pattern-based.** It can't prove a script safe, only show what it calls. Skills *about* security trip it: `skill-vetter` describes `curl | bash` and is flagged for it. A halt is a prompt to read, not a verdict.
 - **The LLM security summary** (with `ANTHROPIC_API_KEY`) is wired up but was not run during development (no key on the build machine). Without a key the static summary is shown.
 - **Quarantine and trash are never emptied automatically**, except halted copies after 7 days. Clear `~/.skill-manager/trash/` by hand when you're sure.
+- **Skill-list budget.** See "First use" above. With hundreds of skills installed, a new skill gets only a name in Claude Code's list until it has been used. If `skill-manager` ever stops being picked for plain requests, invoke it once by name.
 - **Freshness** is the repo's last push, not the last commit to the skill's own folder; finding that would cost one API call per candidate.
 
 ## Development
@@ -137,4 +163,4 @@ npm test            # vitest unit tests (synthetic home dir; never touches your 
 npm run typecheck
 ```
 
-Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `github.ts` (REST + raw client, rate limits), `llm.ts` (Haiku expansion/ranking), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.
+Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `github.ts` (REST + raw client, rate limits), `llm.ts` (Haiku expansion/ranking), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash), `setup.ts` (writes the Claude Code skill from `skill/SKILL.md`). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.

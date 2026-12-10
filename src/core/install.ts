@@ -66,6 +66,9 @@ export async function resolveTarget(env: Env, target: string | undefined): Promi
   if (t && (await exists(t))) return { source: await localSource(t) };
 
   const last = await loadLastSearch(env);
+  if (last?.candidates && !last.ranked) {
+    throw new Error("the last search returned unranked candidates (find --no-llm); rank them with `skills rank <n...>` first, or install by URL");
+  }
   const results = last?.results ?? [];
   const toSource = (e: (typeof results)[number]): SkillSource => ({ kind: "github", repo: e.repo, ref: e.ref, pathInRepo: e.pathInRepo, format: e.format });
   const listing = results.map((r) => `${r.n}. ${r.name} (${r.repo})`);

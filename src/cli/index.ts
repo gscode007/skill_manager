@@ -4,7 +4,8 @@ import { Command, Option } from "commander";
 import { TOOL_IDS } from "../core/adapters/index.ts";
 import { getInventory, groupSkills } from "../core/inventory.ts";
 import { defaultEnv, tildify } from "../core/paths.ts";
-import { find, recordLastSearch, type FindMode, type FindResult } from "../core/scout.ts";
+import { find, rankLastSearch, rankNone, recordLastSearch, skillModeJson, type FindMode, type FindResult } from "../core/scout.ts";
+import { setupClaudeSkill } from "../core/setup.ts";
 import { cancelPending, install, uninstall, update, type CollisionChoice, type ScanResult } from "../core/install.ts";
 import type { ToolId } from "../core/types.ts";
 
@@ -93,7 +94,7 @@ program
       });
       await recordLastSearch(env, r);
       if (opts.json) {
-        process.stdout.write(JSON.stringify(r, null, 2) + "\n");
+        process.stdout.write(JSON.stringify(r.mode === "raw" ? skillModeJson(r) : r, null, 2) + "\n");
         return;
       }
       process.stdout.write(formatFind(r) + "\n");
@@ -123,6 +124,39 @@ function formatFind(r: FindResult): string {
   if (r.results.length) out.push(`\nInstall with: skills install <n>`);
   return out.join("\n");
 }
+
+program
+  .command("rank")
+  .description("after `find --no-llm`: keep these candidates, in this order, as the numbered results `install <n>` uses")
+  .argument("[n...]", "candidate numbers from the raw list, best first")
+  .option("--why <line>", "one-line reason for each pick, in the same order (repeatable)", (v: string, acc: string[]) => [...acc, v], [] as string[])
+  .option("--none", "nothing fits: clear the numbered results")
+  .option("--json", "machine-readable output")
+  .action(async (ns: string[], opts: { why: string[]; none?: boolean; json?: boolean }) => {
+    const env = defaultEnv();
+    if (opts.none) {
+      await rankNone(env);
+      process.stdout.write(opts.json ? JSON.stringify({ results: [] }) + "\n" : "Cleared: no result cleared the bar.\n");
+      return;
+    }
+    const picks = ns.map((n) => {
+      if (!/^\d+$/.test(n)) throw new Error(`not a candidate number: ${n}`);
+      return Number(n);
+    });
+    const last = await rankLastSearch(env, picks, opts.why);
+    if (opts.json) process.stdout.write(JSON.stringify({ query: last.query, results: last.results }, null, 2) + "\n");
+    else process.stdout.write(last.results.map((r) => `${r.n}. ${r.name}  ${r.repo}${r.why ? `\n   ${r.why}` : ""}`).join("\n") + "\n");
+  });
+
+program
+  .command("setup")
+  .description("install (or refresh) the Claude Code skill that lets you use skill-manager from a Claude Code session")
+  .option("--force", "overwrite a skill-manager skill that this command didn't write")
+  .action(async (opts: { force?: boolean }) => {
+    const env = defaultEnv();
+    const r = await setupClaudeSkill(env, opts.force);
+    process.stdout.write(r.message + "\n");
+  });
 
 const progressTo = (json?: boolean) => (json ? undefined : (m: string) => process.stderr.write(`  … ${m}\n`));
 const onlyDefined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
