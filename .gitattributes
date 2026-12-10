@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.{cmd,bat,ps1} text eol=crlf
+*.{png,jpg,jpeg,gif,ico,webp,pdf,zip} binary
+graphify-out/graph.json merge=graphify

@@ -1,0 +1,20 @@
+{
+  ".project.json": {
+    "mtime": 1796885150.8914204,
+    "seen": 1796885151.8124142,
+    "ast_hash": "d848303cbaf9df62e1e20fb0bac9c243",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1796885150.900813,
+    "seen": 1796885151.8124177,
+    "ast_hash": "41286e406e91d032bf6f86323a5eaf3e",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796885150.893376,
+    "seen": 1796885151.8124194,
+    "ast_hash": "41286e406e91d032bf6f86323a5eaf3e",
+    "semantic_hash": ""
+  }
+}

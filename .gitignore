@@ -1,0 +1,19 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# graphify: the graph is committed (git merge driver), its cache isn't
+graphify-out/cache/

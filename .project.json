@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "status": "idea",
+  "statusUpdatedAt": "2026-12-10T06:45:50.886Z",
+  "description": "managing skills",
+  "tags": [],
+  "inactivity": {
+    "lastPromptedAt": null,
+    "snoozedUntil": null
+  }
+}
