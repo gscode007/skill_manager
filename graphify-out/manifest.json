@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796963811.37755,
-    "seen": 1796963837.929302,
-    "ast_hash": "06597306b73c16dffc261d341ffcfa7b",
+    "mtime": 1797007858.3897786,
+    "seen": 1797007888.2240837,
+    "ast_hash": "dd3a677e33488762ba08005b4981e52f",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "src/cli/index.ts": {
-    "mtime": 1796963811.37888,
-    "seen": 1796963837.9292696,
-    "ast_hash": "44f267a0f11587b85d954066a8993b9a",
+    "mtime": 1797007755.4222462,
+    "seen": 1797007888.223998,
+    "ast_hash": "2648e74bb8ef32cbd7e5ba23f83ab9bd",
     "semantic_hash": ""
   },
   "src/core/adapters/claude-code.ts": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "src/core/scout.ts": {
-    "mtime": 1796963768.265433,
-    "seen": 1796963837.9292881,
-    "ast_hash": "dac204f46c1df1dec3a99a05bd181250",
+    "mtime": 1797007715.9009752,
+    "seen": 1797007888.2240467,
+    "ast_hash": "7d5a0c8fa0e7231875071c75a5456b37",
     "semantic_hash": ""
   },
   "src/core/sources.ts": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "src/core/state.ts": {
-    "mtime": 1796963811.3793852,
-    "seen": 1796963837.929291,
-    "ast_hash": "fb172e0f7cc0e2407a517b22d6462720",
+    "mtime": 1797007698.7485237,
+    "seen": 1797007888.2240548,
+    "ast_hash": "6668aa93f09699a34364f64d123327a7",
     "semantic_hash": ""
   },
   "src/core/text.ts": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/core/install.ts": {
-    "mtime": 1796963768.220132,
-    "seen": 1796963837.9292831,
-    "ast_hash": "a8d5c20d8378ad77a093e2cc67921661",
+    "mtime": 1797007743.0851681,
+    "seen": 1797007888.2240336,
+    "ast_hash": "d9cab6f3e04200661c777a0e6d03bdf8",
     "semantic_hash": ""
   },
   "src/core/scan.ts": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "test/install.test.ts": {
-    "mtime": 1796963811.3803897,
-    "seen": 1796963837.9292953,
-    "ast_hash": "33d31842494893f2e9d3fcf2d9783bf8",
+    "mtime": 1797007842.540279,
+    "seen": 1797007888.2240686,
+    "ast_hash": "d2abb3c9880a8d03c1ff0fc62c5a600d",
     "semantic_hash": ""
   },
   "test/fixtures/clean-skill/SKILL.md": {
@@ -219,6 +219,18 @@
     "mtime": 1796963811.3785622,
     "seen": 1796963837.9293027,
     "ast_hash": "06fa77de14f975bb8e8eb56c02c14ac6",
+    "semantic_hash": ""
+  },
+  "src/core/ai.ts": {
+    "mtime": 1797007663.0573573,
+    "seen": 1797007888.2240183,
+    "ast_hash": "3cec53710ac32dffd4d7c947b9815d96",
+    "semantic_hash": ""
+  },
+  "test/ai.test.ts": {
+    "mtime": 1797007818.4704995,
+    "seen": 1797007888.2240615,
+    "ast_hash": "f8af0373eb507a60406badeff13c0d7e",
     "semantic_hash": ""
   }
 }

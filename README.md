@@ -42,16 +42,35 @@ Exit codes: `0` done, `1` error, `2` halted for your go-ahead, `3` a choice is n
 
 Skills with broken frontmatter are marked `[!]`, with the reason. `find` saves its numbered list to `~/.skill-manager/last-search.json` so a later `install 2` resolves.
 
+## Optional AI step (DeepSeek)
+
+Off until you set a key. With one, `find` uses DeepSeek to write search phrasings and to rank candidates by meaning, and `install`/`update` get a second-opinion security review. Every AI step falls back to the keyword or static path if the call fails.
+
+**Setting the key.** Put it in the `DEEPSEEK_API_KEY` environment variable, never in `config.json` or a project file. On Windows: `setx DEEPSEEK_API_KEY "sk-..."`, then open a new terminal (restart VS Code for its terminals). To remove it: `reg delete HKCU\Environment /v DEEPSEEK_API_KEY /f`.
+
+**What is sent, and where.** DeepSeek is operated from China. Its privacy policy says data is stored there and may be used to improve its models. So the tool only ever sends:
+
+| Step | Sent to `api.deepseek.com` |
+|---|---|
+| `find` | Your search text, plus the name, description and first lines of up to 25 **public** GitHub skills |
+| `install` / `update` from GitHub | That skill's **public** `SKILL.md` and the static scan's findings |
+
+It never sends your installed skills, file paths, your GitHub token, anything else from your machine, or skills installed from a local path (those are never sent at all). `find` prints a `privacy:` line saying what it sent; install prints it next to the AI summary.
+
+**Turning it off.** `--no-ai` on `find`, `install` or `update` skips it for one run. `"ai": {"enabled": false}` in `config.json` turns it off for good. Unsetting the key does the same.
+
+**Trust.** The AI's answers are treated as untrusted. Its security review is shown next to the static summary, never instead of it, and its concerns can add a halt but can never clear one.
+
 ## How `find` works
 
-1. **Query expansion.** It uses the description's content words and the phrases in it (e.g. "website design system", "design system"). In skill mode Claude passes `--queries`.
+1. **Query expansion.** With a DeepSeek key, the AI writes 3–5 phrasings. Otherwise it uses the description's content words and the phrases in it (e.g. "website design system", "design system"). In skill mode Claude passes `--queries`.
 2. **Sources, in parallel.**
    - Curated lists from `config.json`, fetched as raw files (no API quota): the `anthropics/skills` marketplace manifest and the `travisvn`, `ComposioHQ` and `VoltAgent` awesome lists.
    - GitHub repo search, then each of the top 3 repos' file trees, to find their `SKILL.md` and `.cursor/rules/*.mdc` files.
    - GitHub code search for `SKILL.md` and `.mdc` (only when signed in: GitHub requires auth for code search).
 3. **Pre-filter and fetch.** Pointers are scored on what is known before fetching (list text, path). The best 45 have their `SKILL.md` fetched from `raw.githubusercontent.com`: frontmatter plus the first 60 body lines.
 4. **Rank** with the brief's rubric: relevance 0–10 judged from the skill's own name, description and body, never the repo name (weight 0.6). Maintenance from last push, archived status, and open issues on stale repos (0.2). Quality from stars on a log scale, well-formed frontmatter, and structured instructions (0.2). Anything below relevance 6 is dropped.
-   - Relevance is weighted word and phrase coverage, light stemming, and a small synonym table. Generic verbs ("write", "better", "turn") count less, and an exact phrase ("design system") counts more than its two words apart.
+   - With a DeepSeek key, the AI judges relevance from each skill's text and writes the why-line. Otherwise relevance is weighted word and phrase coverage, light stemming, and a small synonym table. Generic verbs ("write", "better", "turn") count less, and an exact phrase ("design system") counts more than its two words apart.
 5. **Dedupe** by repo+path, by content hash (whitespace and case ignored), and by identical name+description. The most-starred, most recent non-fork copy is kept. At most 2 results come from any one repo, so a big collection can't fill the list.
 6. **Already installed** (same content, or same name as anything in `skills list`) is left out and named on one line. The exception: a skill this tool installed whose upstream changed is shown as `[update available]`.
 
@@ -85,7 +104,7 @@ Verified 2026-12-10 in real headless sessions (`claude -p`, then `--resume` for 
 1. **Resolve the target**: a number or name from `last-search.json`, a GitHub URL (`/tree/<ref>/<path>`, `/blob/<ref>/<path>/SKILL.md`, or a repo root), or a local path.
 2. **Pick the tool**: one of the tools whose adapter accepts the format and that is installed on this machine. If several fit (Claude Code and Codex both take `SKILL.md`), it installs for Claude Code, the tool you're using; `--tool` overrides. Cursor rules need `--project` (Cursor has no file-based global location).
 3. **Quarantine**: the ref is resolved to a commit SHA and **only the skill's folder** is downloaded at that SHA into `~/.skill-manager/quarantine/`. Nothing there is ever executed. Symlinks and submodules are skipped. Limits: 300 files, 2 MB per file, 10 MB in total. Paths that would escape the folder are refused.
-4. **Security scan**: static rules over every file (table below) decide the verdict. The 3–5 line summary is built from what the scan found (scripts, dependencies, network and file access) and is always shown. Nothing in a skill's own text can clear a finding.
+4. **Security scan**: static rules over every file (table below) decide the verdict. The 3–5 line summary is built from what the scan found (scripts, dependencies, network and file access) and is always shown. Nothing in a skill's own text can clear a finding. With a DeepSeek key, GitHub skills also get an AI second opinion (see above).
    - **Clean** (plain instructions, or scripts with no risky calls): installs straight away.
    - **Flagged**: halts, lists each flagged item with file:line, the matching text and why it matters, and installs nothing. Dependencies are listed, never installed.
 5. **Name collisions**: shows both skills and waits for `--on-collision`. `keep` does nothing. `replace` moves the existing one to trash (never a plugin's). `rename` installs as `<name>-2` and rewrites `name:` in its frontmatter so the two don't clash.
@@ -119,6 +138,8 @@ Measured on this machine's 127 installed Claude Code skills: **9 would halt** (7
 | `cacheTtlHours` | 24 | Cache lifetime |
 | `maxResults` | 8 | Hard cap on results |
 | `minRelevance` | 6 | Relevance bar (0–10) |
+| `ai.enabled` | `true` | Use DeepSeek when `DEEPSEEK_API_KEY` is set |
+| `ai.baseUrl` / `ai.model` | `https://api.deepseek.com` / `deepseek-chat` | Any OpenAI-compatible endpoint and model |
 
 Set `SKILL_MANAGER_HOME` to move the state dir.
 
@@ -145,7 +166,8 @@ How each was confirmed:
 - **Disabled plugins.** Plugins disabled in Claude Code settings are still listed if they are in `installed_plugins.json`.
 
 - **GitHub sign-in.** `find` uses the gh CLI's token (`gh auth token`, or `GH_TOKEN`/`GITHUB_TOKEN`) for direct REST calls, not a `gh` process per request: same auth, less overhead. Not signed in, it still works from curated lists and repo search, but GitHub allows no code search and only 60 API calls/hour. Run `gh auth login` for full results.
-- **No Claude API.** The tool never calls the Claude API (the brief allowed it for the UI; dropped at your request). Ranking in the CLI and widget is keyword-based; the Claude Code skill gets meaning-based ranking because Claude ranks `--raw` output inside your session.
+- **No Claude API; DeepSeek optional.** The tool never calls the Claude API (dropped at your request). With `DEEPSEEK_API_KEY` set it uses DeepSeek instead (see "Optional AI step"); without it, ranking is keyword-based. The Claude Code skill always ranks `--raw` output inside your session and never uses DeepSeek.
+- **The DeepSeek path is tested with a mocked API only.** No key was available while building, so the real API has not been called.
 - **Keyword ranking is lexical.** A skill that describes the task in different words can be missed, and a skill sharing two loose words can scrape past the bar. Example: `brand-identity` scored 6.1 for "website → design system". Skill mode (Claude ranks `--raw` output) judges meaning instead.
 - **The scan is pattern-based.** It can't prove a script safe, only show what it calls. Skills *about* security trip it: `skill-vetter` describes `curl | bash` and is flagged for it. A halt is a prompt to read, not a verdict.
 - **Quarantine and trash are never emptied automatically**, except halted copies after 7 days. Clear `~/.skill-manager/trash/` by hand when you're sure.
@@ -159,4 +181,4 @@ npm test            # vitest unit tests (synthetic home dir; never touches your 
 npm run typecheck
 ```
 
-Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `github.ts` (REST + raw client, rate limits), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash), `setup.ts` (writes the Claude Code skill from `skill/SKILL.md`). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.
+Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `ai.ts` (optional DeepSeek calls), `github.ts` (REST + raw client, rate limits), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash), `setup.ts` (writes the Claude Code skill from `skill/SKILL.md`). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.

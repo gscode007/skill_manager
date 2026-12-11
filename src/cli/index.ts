@@ -72,13 +72,14 @@ program
   .option("--queries <list>", "search phrasings to use instead of expanding the description (separate with ;)")
   .option("--raw", "return raw candidates for the caller (e.g. Claude in-session) to rank")
   .addOption(new Option("--no-llm", "old name for --raw").hideHelp())
+  .option("--no-ai", "don't use the DeepSeek AI step, even if DEEPSEEK_API_KEY is set")
   .option("--limit <n>", "max results", (v) => Number.parseInt(v, 10))
   .option("--project-dir <dir>", "project whose project-scoped skills count as installed", process.cwd())
   .option("--json", "machine-readable output")
   .action(
     async (
       words: string[],
-      opts: { queries?: string; raw?: boolean; llm: boolean; limit?: number; projectDir: string; json?: boolean },
+      opts: { queries?: string; raw?: boolean; llm: boolean; ai: boolean; limit?: number; projectDir: string; json?: boolean },
     ) => {
       const env = defaultEnv(opts.projectDir);
       const query = words.join(" ");
@@ -89,6 +90,7 @@ program
         query,
         ...(opts.queries ? { queries: opts.queries.split(";") } : {}),
         ...(mode ? { mode } : {}),
+        ai: opts.ai,
         ...(opts.limit ? { limit: opts.limit } : {}),
         installed: inv.tools.flatMap((t) => t.skills),
         ...(progress ? { onProgress: progress } : {}),
@@ -105,7 +107,7 @@ program
 function formatFind(r: FindResult): string {
   const out: string[] = [];
   const modeNote =
-    r.mode === "raw" ? "raw candidates, unranked" : "keyword ranking";
+    r.mode === "raw" ? "raw candidates, unranked" : r.mode === "ai" ? "ranked by DeepSeek" : "keyword ranking";
   out.push(`Skills for "${r.query}"  (${modeNote}; ${r.considered} candidates read in ${(r.elapsedMs / 1000).toFixed(1)}s)`);
   out.push("");
   r.results.forEach((c, i) => {
@@ -122,6 +124,7 @@ function formatFind(r: FindResult): string {
     out.push(`Already installed (left out): ${r.alreadyInstalled.map((c) => (c.installed?.as === c.name ? c.name : `${c.name} as ${c.installed?.as}`)).join(", ")}`);
   }
   for (const w of r.warnings) out.push(`note: ${w}`);
+  if (r.aiSent) out.push(`privacy: sent ${r.aiSent} (nothing about your machine or installed skills). Turn off with --no-ai.`);
   if (r.results.length) out.push(`\nInstall with: skills install <n>`);
   return out.join("\n");
 }
@@ -174,11 +177,12 @@ program
   .option("--project", "install into the project instead of globally")
   .addOption(new Option("--tool <id>", "which tool to install for").choices(TOOL_IDS))
   .option("--yes", "go ahead with a halted install you've reviewed (applies only to that downloaded copy)")
+  .option("--no-ai", "skip the DeepSeek review, even if DEEPSEEK_API_KEY is set")
   .option("--cancel", "drop a halted install and delete its quarantined copy")
   .addOption(new Option("--on-collision <choice>", "if a skill with that name exists").choices(["keep", "replace", "rename"]))
   .option("--project-dir <dir>", "project for --project", process.cwd())
   .option("--json", "machine-readable output")
-  .action(async (target: string | undefined, opts: { project?: boolean; tool?: ToolId; yes?: boolean; cancel?: boolean; onCollision?: CollisionChoice; projectDir: string; json?: boolean }) => {
+  .action(async (target: string | undefined, opts: { project?: boolean; tool?: ToolId; yes?: boolean; ai: boolean; cancel?: boolean; onCollision?: CollisionChoice; projectDir: string; json?: boolean }) => {
     const env = defaultEnv(opts.projectDir);
     if (opts.cancel) {
       const had = await cancelPending(env, target);
@@ -193,6 +197,7 @@ program
         scope: opts.project ? ("project" as const) : ("global" as const),
         tool: opts.tool,
         yes: opts.yes,
+        ai: opts.ai,
         onCollision: opts.onCollision,
         onProgress: progressTo(opts.json),
       }),
@@ -222,10 +227,11 @@ program
   .option("--all", "every skill skill-manager installed")
   .option("--check", "only report which have upstream changes")
   .option("--yes", "go ahead with a halted update you've reviewed")
+  .option("--no-ai", "skip the DeepSeek review, even if DEEPSEEK_API_KEY is set")
   .option("--json", "machine-readable output")
-  .action(async (name: string | undefined, opts: { all?: boolean; check?: boolean; yes?: boolean; json?: boolean }) => {
+  .action(async (name: string | undefined, opts: { all?: boolean; check?: boolean; yes?: boolean; ai: boolean; json?: boolean }) => {
     const env = defaultEnv();
-    const rs = await update(env, onlyDefined({ name, all: opts.all, check: opts.check, yes: opts.yes, onProgress: progressTo(opts.json) }));
+    const rs = await update(env, onlyDefined({ name, all: opts.all, check: opts.check, yes: opts.yes, ai: opts.ai, onProgress: progressTo(opts.json) }));
     if (opts.json) process.stdout.write(JSON.stringify(rs, null, 2) + "\n");
     else {
       const out: string[] = [];
@@ -259,6 +265,8 @@ program
 function formatScan(s: ScanResult): string[] {
   const out = [`Security scan: ${s.verdict === "clean" ? "clean" : "FLAGGED"}`];
   out.push(...s.summary.map((l) => `  ${l}`));
+  if (s.ai?.summary.length) out.push(`  ${s.ai.model} says (untrusted second opinion; sent ${s.ai.sent}):`, ...s.ai.summary.map((l) => `    ${l}`));
+  if (s.aiNote) out.push(`  (${s.aiNote})`);
   const flagged = s.findings.filter((f) => f.severity !== "info");
   if (flagged.length) {
     out.push("  Flagged items:");

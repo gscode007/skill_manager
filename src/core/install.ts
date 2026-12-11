@@ -3,6 +3,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createAdapters } from "./adapters/index.ts";
 import { describeSource, diffFiles, digestDir, digestOf, download, sourceKey, type Downloaded, type SkillSource } from "./download.ts";
+import { aiAvailable, aiHost, securityReview } from "./ai.ts";
 import { GitHub, ghToken } from "./github.ts";
 import { exists, readJson } from "./fsutil.ts";
 import { getInventory } from "./inventory.ts";
@@ -24,12 +25,19 @@ import type { Env, InstalledSkill, Scope, SkillFormat, ToolAdapter, ToolId } fro
 
 export type CollisionChoice = "keep" | "replace" | "rename";
 
-export type ScanResult = ScanReport;
+export interface ScanResult extends ScanReport {
+  /** DeepSeek's second opinion (GitHub skills only). Shown next to the static summary, never instead of it. */
+  ai?: { model: string; summary: string[]; sent: string };
+  /** Why the AI review didn't run or failed. */
+  aiNote?: string;
+}
 
 interface Common {
   github?: GitHub;
   config?: Config;
   onProgress?: (msg: string) => void;
+  /** false = never use the AI review, even with a key. */
+  ai?: boolean;
 }
 
 export interface InstallOptions extends Common {
@@ -130,10 +138,33 @@ export async function pickTool(adapters: ToolAdapter[], format: SkillFormat, wan
 // ---------------------------------------------------------------------------
 // scanning
 
-async function scanDownloaded(d: Downloaded, say: (m: string) => void): Promise<ScanResult> {
+async function scanDownloaded(d: Downloaded, cfg: Config, useAi: boolean, say: (m: string) => void): Promise<ScanResult> {
   say("scanning");
   const report: ScanResult = await scanDir(d.dir, d.mainFile);
   if (d.skipped.length) report.findings.push({ severity: "info", rule: "skipped", file: d.skipped.join(", "), why: "not copied (symlinks and submodules are never installed)" });
+  if (!useAi) return report;
+  // Privacy: only public GitHub skills go to the AI. A local skill could be private, so it never leaves this machine.
+  if (d.source.kind !== "github") {
+    report.aiNote = "AI review skipped: local skills are never sent to the AI";
+    return report;
+  }
+  const sent = `this skill's public SKILL.md to ${aiHost(cfg)}`;
+  say(`AI review with ${cfg.ai.model} (sends ${sent})`);
+  try {
+    const md = await fs.readFile(path.join(d.dir, d.mainFile), "utf8");
+    const review = await securityReview(
+      cfg,
+      d.upstreamName,
+      md,
+      report.summary,
+      report.findings.map((f) => `${f.severity} ${f.rule} ${f.file}${f.line ? `:${f.line}` : ""}: ${f.why}`),
+    );
+    report.ai = { model: cfg.ai.model, summary: review.summary, sent };
+    for (const c of review.concerns) report.findings.push({ severity: "medium", rule: "ai-concern", file: d.mainFile, why: c });
+    if (review.concerns.length) report.verdict = "flagged";
+  } catch (e) {
+    report.aiNote = `AI review failed (${e instanceof Error ? e.message : String(e)}); static scan only`;
+  }
   return report;
 }
 
@@ -196,18 +227,18 @@ export async function cancelPending(env: Env, target: string | undefined): Promi
 }
 
 /** Download + scan, or reuse an approved pending copy. */
-async function obtain(env: Env, gh: GitHub, cfg: Config, source: SkillSource, yes: boolean, say: (m: string) => void): Promise<{ d: Downloaded; scan: ScanResult; approved: boolean }> {
+async function obtain(env: Env, gh: GitHub, cfg: Config, source: SkillSource, yes: boolean, useAi: boolean, say: (m: string) => void): Promise<{ d: Downloaded; scan: ScanResult; approved: boolean }> {
   const key = sourceKey(source);
   if (yes) {
     const pending = await takePending(env, key);
     if (pending) {
       say("using the copy you approved");
-      return { d: pending, scan: await scanDownloaded(pending, () => undefined), approved: true };
+      return { d: pending, scan: await scanDownloaded(pending, cfg, false, () => undefined), approved: true };
     }
   }
   say(`fetching ${describeSource(source)}`);
   const d = await download(env, gh, source);
-  return { d, scan: await scanDownloaded(d, say), approved: false };
+  return { d, scan: await scanDownloaded(d, cfg, useAi, say), approved: false };
 }
 
 function haltMessage(name: string, verb: string): string {
@@ -232,7 +263,7 @@ export async function install(env: Env, o: InstallOptions): Promise<InstallOutco
   const adapter = picked;
   adapter.installDir(scope, "probe"); // fails fast for e.g. Cursor global
 
-  const { d, scan, approved } = await obtain(env, gh, cfg, source, !!o.yes, say);
+  const { d, scan, approved } = await obtain(env, gh, cfg, source, !!o.yes, o.ai !== false && aiAvailable(cfg), say);
   let name = toSafeName(d.upstreamName);
   const src = describeSource(source);
 
@@ -568,7 +599,7 @@ async function updateOne(env: Env, gh: GitHub, cfg: Config, e: ManifestEntry, o:
     if (o.check) return { status: "available", name: e.name, tool: e.tool, from: short(e.sha), to: short(v.to), message: `${e.name}: update available (${short(e.sha)} → ${short(v.to)}).` };
   }
 
-  const { d, scan, approved } = await obtain(env, gh, cfg, sourceOf(e), !!o.yes, say);
+  const { d, scan, approved } = await obtain(env, gh, cfg, sourceOf(e), !!o.yes, o.ai !== false && aiAvailable(cfg), say);
   const diff = diffFiles(e.files, d.files);
   const changes = [
     ...diff.changed.map((f) => `${f} changed`),

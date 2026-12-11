@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createAdapters } from "./adapters/index.ts";
 import { parseFrontmatter, skillMdProblems, str } from "./frontmatter.ts";
+import { aiAvailable, aiHost, expandQuery, rankWithAi } from "./ai.ts";
 import { AuthRequiredError, GitHub, RateLimitedError, ghToken, pMap } from "./github.ts";
 import {
   capPerRepo,
@@ -19,14 +20,16 @@ import { Cache, loadConfig, loadLastSearch, loadManifest, saveLastSearch, type C
 import { queryTerms, searchKeywords } from "./text.ts";
 import type { Env, InstalledSkill, RepoMeta, ScoredCandidate } from "./types.ts";
 
-export type FindMode = "heuristic" | "raw";
+export type FindMode = "ai" | "heuristic" | "raw";
 
 export interface FindOptions {
   query: string;
   /** Search phrasings supplied by the caller (skill mode: Claude writes them). */
   queries?: string[];
-  /** "raw" = return every plausible candidate for the caller (Claude in-session) to rank. Default: heuristic. */
+  /** "raw" = return every plausible candidate for the caller (Claude in-session) to rank. Default: ai when a DeepSeek key is set, else heuristic. */
   mode?: FindMode;
+  /** false = never use the AI step, even with a key. */
+  ai?: boolean;
   installed: InstalledSkill[];
   limit?: number;
   onProgress?: (msg: string) => void;
@@ -45,6 +48,8 @@ export interface FindResult {
   /** Candidates fetched and judged. */
   considered: number;
   githubSignedIn: boolean;
+  /** What was sent to the AI provider, if anything (privacy notice). */
+  aiSent?: string;
   warnings: string[];
   suggestion?: string;
   elapsedMs: number;
@@ -58,7 +63,8 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
   const say = o.onProgress ?? (() => undefined);
   const cfg = o.config ?? (await loadConfig(env));
   const warnings: string[] = [];
-  const mode: FindMode = o.mode ?? "heuristic";
+  const mode: FindMode = o.mode ?? (o.ai !== false && aiAvailable(cfg) ? "ai" : "heuristic");
+  const sent: string[] = [];
   const gh = o.github ?? new GitHub({ token: await ghToken(), cache: Cache.for(env, cfg.cacheTtlHours) });
   const warn = (e: unknown, what: string) => {
     const msg = e instanceof RateLimitedError || e instanceof AuthRequiredError ? e.message : `${what}: ${e instanceof Error ? e.message : String(e)}`;
@@ -67,8 +73,20 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
 
   // 1. Expand the query.
   let queries = (o.queries ?? []).map((q) => q.trim()).filter(Boolean);
+  let aiKeywords: string[] = [];
+  if (!queries.length && mode === "ai") {
+    say(`expanding the query with ${cfg.ai.model} (sends your search text to ${aiHost(cfg)})`);
+    sent.push("your search text");
+    try {
+      const ex = await expandQuery(cfg, o.query);
+      queries = ex.queries;
+      aiKeywords = ex.keywords;
+    } catch (e) {
+      warn(e, "AI query expansion (used keywords instead)");
+    }
+  }
   if (!queries.length) queries = heuristicQueries(o.query);
-  const extraKeywords = o.queries ?? [];
+  const extraKeywords = [...aiKeywords, ...(o.queries ?? [])];
   // Caller-written phrasings (skill mode) are each judged as a query; a skill only has to fit one.
   const asked = [o.query, ...(o.queries ?? []).map((q) => q.trim()).filter(Boolean)];
   const relevanceOf = (skill: { name: string; description: string; body: string }) =>
@@ -120,8 +138,31 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
     c.relevance = r.relevance;
     c.why = heuristicWhy(r, c.description);
   }
-  const floor = mode === "heuristic" ? cfg.minRelevance : 3;
-  const pool = fetched.filter((c) => c.relevance >= floor).sort((a, b) => b.relevance - a.relevance);
+  const floor = mode === "raw" ? 3 : mode === "ai" ? 4 : cfg.minRelevance;
+  let pool = fetched.filter((c) => c.relevance >= floor).sort((a, b) => b.relevance - a.relevance);
+
+  if (mode === "ai" && pool.length) {
+    pool = pool.slice(0, 25);
+    say(`ranking ${pool.length} candidates with ${cfg.ai.model} (sends your search text and their public GitHub text to ${aiHost(cfg)})`);
+    if (!sent.length) sent.push("your search text");
+    sent.push(`${pool.length} public GitHub skill texts`);
+    try {
+      const judged = await rankWithAi(
+        cfg,
+        o.query,
+        pool.map((c, id) => ({ id, name: c.name, description: c.description, excerpt: c.excerpt })),
+      );
+      for (const j of judged) {
+        const c = pool[j.id];
+        if (!c) continue;
+        c.relevance = j.relevance;
+        if (j.why) c.why = truncate(j.why, 140);
+      }
+    } catch (e) {
+      warn(e, "AI ranking (used keyword ranking instead)");
+    }
+    pool = pool.filter((c) => c.relevance >= cfg.minRelevance);
+  }
 
   // 5. Repo metadata for survivors, then maintenance/quality/score.
   const needMeta = [...new Set(pool.filter((c) => !c.meta).map((c) => c.repo))];
@@ -160,6 +201,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
     alreadyInstalled,
     considered: fetched.length,
     githubSignedIn: gh.authed,
+    ...(sent.length ? { aiSent: `${sent.join(" and ")} to ${aiHost(cfg)}` } : {}),
     warnings,
     elapsedMs: Date.now() - t0,
   };

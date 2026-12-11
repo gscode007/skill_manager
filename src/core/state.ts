@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { DEFAULT_AI, type AiSettings } from "./ai.ts";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { readJson } from "./fsutil.ts";
@@ -17,6 +18,8 @@ export interface Config {
   sources: CuratedSource[];
   /** Topics searched with `gh search repos`. */
   repoTopics: string[];
+  /** Optional AI step (DeepSeek). The key comes only from the DEEPSEEK_API_KEY env var, never this file. */
+  ai: AiSettings;
   cacheTtlHours: number;
   maxResults: number;
   minRelevance: number;
@@ -30,6 +33,7 @@ export const DEFAULT_CONFIG: Config = {
     { kind: "awesome-list", repo: "VoltAgent/awesome-agent-skills", path: "README.md" },
   ],
   repoTopics: ["claude-skills", "agent-skills", "claude-code-skills", "cursor-rules"],
+  ai: DEFAULT_AI,
   cacheTtlHours: 24,
   maxResults: 8,
   minRelevance: 6,
@@ -44,7 +48,7 @@ export async function loadConfig(env: Env): Promise<Config> {
     return DEFAULT_CONFIG;
   }
   const { models: _ignored, ...rest } = user as Partial<Config> & { models?: unknown };
-  return { ...DEFAULT_CONFIG, ...rest };
+  return { ...DEFAULT_CONFIG, ...rest, ai: { ...DEFAULT_AI, ...(user.ai ?? {}) } };
 }
 
 export async function writeJson(file: string, data: unknown): Promise<void> {

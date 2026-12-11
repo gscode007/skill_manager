@@ -19,6 +19,7 @@ beforeEach(() => {
   const home = mkdtempSync(path.join(os.tmpdir(), "sm-install-"));
   mkdirSync(path.join(home, ".claude", "skills"), { recursive: true });
   process.env.SKILL_MANAGER_HOME = path.join(home, ".skill-manager");
+  delete process.env.DEEPSEEK_API_KEY; // never call a real AI from tests
   env = { home, projectDir: path.join(home, "project") };
 });
 
