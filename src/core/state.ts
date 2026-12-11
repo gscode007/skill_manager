@@ -17,7 +17,6 @@ export interface Config {
   sources: CuratedSource[];
   /** Topics searched with `gh search repos`. */
   repoTopics: string[];
-  models: { expand: string; rank: string; security: string };
   cacheTtlHours: number;
   maxResults: number;
   minRelevance: number;
@@ -31,7 +30,6 @@ export const DEFAULT_CONFIG: Config = {
     { kind: "awesome-list", repo: "VoltAgent/awesome-agent-skills", path: "README.md" },
   ],
   repoTopics: ["claude-skills", "agent-skills", "claude-code-skills", "cursor-rules"],
-  models: { expand: "claude-haiku-5-5", rank: "claude-haiku-5-5", security: "claude-sonnet-5-5" },
   cacheTtlHours: 24,
   maxResults: 8,
   minRelevance: 6,
@@ -45,7 +43,8 @@ export async function loadConfig(env: Env): Promise<Config> {
     await writeJson(file, DEFAULT_CONFIG).catch(() => undefined);
     return DEFAULT_CONFIG;
   }
-  return { ...DEFAULT_CONFIG, ...user, models: { ...DEFAULT_CONFIG.models, ...(user.models ?? {}) } };
+  const { models: _ignored, ...rest } = user as Partial<Config> & { models?: unknown };
+  return { ...DEFAULT_CONFIG, ...rest };
 }
 
 export async function writeJson(file: string, data: unknown): Promise<void> {
@@ -99,7 +98,7 @@ export interface LastSearch {
   at: string;
   /** The numbered list "install <n>" resolves against. */
   results: LastSearchEntry[];
-  /** Raw candidates from `find --no-llm`, before the caller ranked them with `skills rank`. */
+  /** Raw candidates from `find --raw`, before the caller ranked them with `skills rank`. */
   candidates?: (LastSearchEntry & { why?: string })[];
   /** True once `skills rank` has replaced `results` with the caller's choice. */
   ranked?: boolean;

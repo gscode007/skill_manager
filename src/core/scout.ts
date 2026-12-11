@@ -3,7 +3,6 @@ import path from "node:path";
 import { createAdapters } from "./adapters/index.ts";
 import { parseFrontmatter, skillMdProblems, str } from "./frontmatter.ts";
 import { AuthRequiredError, GitHub, RateLimitedError, ghToken, pMap } from "./github.ts";
-import { expandQuery, llmAvailable, rankWithLlm } from "./llm.ts";
 import {
   capPerRepo,
   contentHash,
@@ -20,13 +19,13 @@ import { Cache, loadConfig, loadLastSearch, loadManifest, saveLastSearch, type C
 import { queryTerms, searchKeywords } from "./text.ts";
 import type { Env, InstalledSkill, RepoMeta, ScoredCandidate } from "./types.ts";
 
-export type FindMode = "llm" | "heuristic" | "raw";
+export type FindMode = "heuristic" | "raw";
 
 export interface FindOptions {
   query: string;
   /** Search phrasings supplied by the caller (skill mode: Claude writes them). */
   queries?: string[];
-  /** "raw" = no LLM, return every plausible candidate for the caller to rank. Default: llm if a key is set, else heuristic. */
+  /** "raw" = return every plausible candidate for the caller (Claude in-session) to rank. Default: heuristic. */
   mode?: FindMode;
   installed: InstalledSkill[];
   limit?: number;
@@ -59,7 +58,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
   const say = o.onProgress ?? (() => undefined);
   const cfg = o.config ?? (await loadConfig(env));
   const warnings: string[] = [];
-  const mode: FindMode = o.mode ?? (llmAvailable() ? "llm" : "heuristic");
+  const mode: FindMode = o.mode ?? "heuristic";
   const gh = o.github ?? new GitHub({ token: await ghToken(), cache: Cache.for(env, cfg.cacheTtlHours) });
   const warn = (e: unknown, what: string) => {
     const msg = e instanceof RateLimitedError || e instanceof AuthRequiredError ? e.message : `${what}: ${e instanceof Error ? e.message : String(e)}`;
@@ -68,19 +67,8 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
 
   // 1. Expand the query.
   let queries = (o.queries ?? []).map((q) => q.trim()).filter(Boolean);
-  let llmKeywords: string[] = [];
-  if (!queries.length && mode === "llm") {
-    say("expanding query");
-    try {
-      const ex = await expandQuery(cfg.models.expand, o.query);
-      queries = ex.queries;
-      llmKeywords = ex.keywords;
-    } catch (e) {
-      warn(e, "query expansion (LLM)");
-    }
-  }
   if (!queries.length) queries = heuristicQueries(o.query);
-  const extraKeywords = [...llmKeywords, ...(o.queries ?? [])];
+  const extraKeywords = o.queries ?? [];
   // Caller-written phrasings (skill mode) are each judged as a query; a skill only has to fit one.
   const asked = [o.query, ...(o.queries ?? []).map((q) => q.trim()).filter(Boolean)];
   const relevanceOf = (skill: { name: string; description: string; body: string }) =>
@@ -133,28 +121,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
     c.why = heuristicWhy(r, c.description);
   }
   const floor = mode === "heuristic" ? cfg.minRelevance : 3;
-  let pool = fetched.filter((c) => c.relevance >= floor).sort((a, b) => b.relevance - a.relevance);
-
-  if (mode === "llm" && pool.length) {
-    say(`ranking ${Math.min(pool.length, 25)} candidates with ${cfg.models.rank}`);
-    pool = pool.slice(0, 25);
-    try {
-      const judged = await rankWithLlm(
-        cfg.models.rank,
-        o.query,
-        pool.map((c, id) => ({ id, name: c.name, description: c.description, excerpt: c.excerpt })),
-      );
-      for (const j of judged) {
-        const c = pool[j.id];
-        if (!c) continue;
-        c.relevance = Math.max(0, Math.min(10, j.relevance));
-        c.why = truncate(j.why.trim(), 140);
-      }
-    } catch (e) {
-      warn(e, "LLM ranking (fell back to heuristic)");
-    }
-    pool = pool.filter((c) => c.relevance >= cfg.minRelevance);
-  }
+  const pool = fetched.filter((c) => c.relevance >= floor).sort((a, b) => b.relevance - a.relevance);
 
   // 5. Repo metadata for survivors, then maintenance/quality/score.
   const needMeta = [...new Set(pool.filter((c) => !c.meta).map((c) => c.repo))];
@@ -201,7 +168,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
 }
 
 /**
- * Compact JSON for skill mode (`find --no-llm --json`): what Claude needs to rank in-session,
+ * Compact JSON for skill mode (`find --raw --json`): what Claude needs to rank in-session,
  * with excerpts trimmed so the whole list stays a few thousand tokens.
  */
 export function skillModeJson(r: FindResult, excerptChars = 700) {
@@ -282,7 +249,7 @@ export async function rankNone(env: Env): Promise<void> {
   await saveLastSearch(env, { ...last, results: [], candidates: last.candidates ?? last.results, ranked: true });
 }
 
-/** Without an LLM: the strong keywords, plus adjacent-keyword phrases when the request is long. */
+/** The strong keywords, plus adjacent-keyword phrases when the request is long. */
 export function heuristicQueries(description: string): string[] {
   const kw = searchKeywords(description);
   if (!kw.length) return [description.trim()];

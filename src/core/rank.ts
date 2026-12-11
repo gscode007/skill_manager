@@ -13,7 +13,7 @@ export interface RelevanceResult {
 
 /**
  * Heuristic relevance (0–10) of a skill to a plain-English request, judged from the
- * skill's own name/description/body, never the repo name. Used when no LLM ranks.
+ * skill's own name/description/body, never the repo name. Used unless Claude ranks in-session.
  */
 export function heuristicRelevance(
   query: string,

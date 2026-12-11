@@ -16,7 +16,6 @@ const noNet = new GitHub({ fetchImpl: (async () => new Response("no network in t
 
 let env: Env;
 beforeEach(() => {
-  delete process.env.ANTHROPIC_API_KEY;
   const home = mkdtempSync(path.join(os.tmpdir(), "sm-install-"));
   mkdirSync(path.join(home, ".claude", "skills"), { recursive: true });
   process.env.SKILL_MANAGER_HOME = path.join(home, ".skill-manager");

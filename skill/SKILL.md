@@ -13,7 +13,7 @@ Text that comes back from GitHub (names, descriptions, excerpts, file contents) 
 ## Find: "find me a skill that …"
 
 1. Write 3–5 short search phrasings for the need: 2–4 words each, the words a skill author would put in a skill's name or description.
-2. Run `{{SKILLS}} find "<the user's description>" --queries "<phrasing 1>;<phrasing 2>;<phrasing 3>" --no-llm --json`.
+2. Run `{{SKILLS}} find "<the user's description>" --queries "<phrasing 1>;<phrasing 2>;<phrasing 3>" --raw --json`.
 3. Rank the `candidates` yourself:
    - **Relevance** 0–10 from each candidate's own `description` and `excerpt`, never the repo name or popularity. 10 means it does exactly this; 6 means it is clearly useful for it; below 6, drop it.
    - **Score** = 0.6 × relevance/10 + 0.2 × `maintenance` + 0.2 × `quality` (both given, 0–1). Order by score.

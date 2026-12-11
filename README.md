@@ -26,9 +26,9 @@ Needs Node 20 or newer. There is no build step: `bin/skills.js` runs the TypeScr
 
 | `skills find "<description>"` | Search GitHub for skills that fit, return at most 8 ranked results with a one-line "why it matches" |
 | `skills find "<description>" --queries "a;b;c"` | Use these search phrasings instead of expanding the description |
-| `skills find "<description>" --no-llm --json` | Raw candidates (up to 25, heuristic scores and SKILL.md excerpts) for Claude to rank in-session, at no API cost |
+| `skills find "<description>" --raw --json` | Raw candidates (up to 15, keyword scores and SKILL.md excerpts) for Claude to rank in-session |
 
-| `skills rank <n...> [--why "…"]…` / `--none` | After `find --no-llm`: keep these raw candidates, in this order, as the numbered results `install <n>` uses |
+| `skills rank <n...> [--why "…"]…` / `--none` | After `find --raw`: keep these raw candidates, in this order, as the numbered results `install <n>` uses |
 | `skills setup` | Install or refresh the Claude Code skill (`~/.claude/skills/skill-manager/SKILL.md`) |
 | `skills install <n\|name\|github-url\|path>` | Install a result from the last `find`, a GitHub folder URL, or a local skill folder / `.mdc` file. Bare `install` takes the only result |
 | `skills install … --project` / `--tool <id>` | Install into the current project / for a specific tool |
@@ -44,15 +44,14 @@ Skills with broken frontmatter are marked `[!]`, with the reason. `find` saves i
 
 ## How `find` works
 
-1. **Query expansion.** With `ANTHROPIC_API_KEY` set, `claude-haiku-5-5` writes 3–5 search phrasings plus keywords. Without a key it uses the description's content words and the phrases in it (e.g. "website design system", "design system"). In skill mode Claude passes `--queries`.
+1. **Query expansion.** It uses the description's content words and the phrases in it (e.g. "website design system", "design system"). In skill mode Claude passes `--queries`.
 2. **Sources, in parallel.**
    - Curated lists from `config.json`, fetched as raw files (no API quota): the `anthropics/skills` marketplace manifest and the `travisvn`, `ComposioHQ` and `VoltAgent` awesome lists.
    - GitHub repo search, then each of the top 3 repos' file trees, to find their `SKILL.md` and `.cursor/rules/*.mdc` files.
    - GitHub code search for `SKILL.md` and `.mdc` (only when signed in: GitHub requires auth for code search).
 3. **Pre-filter and fetch.** Pointers are scored on what is known before fetching (list text, path). The best 45 have their `SKILL.md` fetched from `raw.githubusercontent.com`: frontmatter plus the first 60 body lines.
 4. **Rank** with the brief's rubric: relevance 0–10 judged from the skill's own name, description and body, never the repo name (weight 0.6). Maintenance from last push, archived status, and open issues on stale repos (0.2). Quality from stars on a log scale, well-formed frontmatter, and structured instructions (0.2). Anything below relevance 6 is dropped.
-   - LLM mode: Haiku judges relevance and writes the why-line.
-   - Heuristic mode: weighted word and phrase coverage, light stemming, and a small synonym table. Generic verbs ("write", "better", "turn") count less, and an exact phrase ("design system") counts more than its two words apart.
+   - Relevance is weighted word and phrase coverage, light stemming, and a small synonym table. Generic verbs ("write", "better", "turn") count less, and an exact phrase ("design system") counts more than its two words apart.
 5. **Dedupe** by repo+path, by content hash (whitespace and case ignored), and by identical name+description. The most-starred, most recent non-fork copy is kept. At most 2 results come from any one repo, so a big collection can't fill the list.
 6. **Already installed** (same content, or same name as anything in `skills list`) is left out and named on one line. The exception: a skill this tool installed whose upstream changed is shown as `[update available]`.
 
@@ -68,8 +67,8 @@ Then, in any Claude Code session: "find me a skill that …", then "install 2". 
 
 How it works:
 - The skill (template: [skill/SKILL.md](skill/SKILL.md)) runs the CLI by absolute path (`node "<repo>/bin/skills.js" …`), so it works in bash and PowerShell without `npm link`. Re-run `setup` after moving the repo or editing the template. It won't overwrite a `skill-manager` skill it didn't write without `--force`.
-- **Find**: Claude writes 3–5 search phrasings and runs `find … --queries "a;b;c" --no-llm --json`. Each phrasing is scored as its own query (a skill only has to fit one), and the first three drive repo search. The output is compact (up to 15 candidates, at most 3 per repo, excerpts trimmed to 700 characters, about 2–3k tokens) and labelled untrusted.
-- **Rank**: Claude judges relevance from each skill's own text, applies the 0.6/0.2/0.2 rubric, keeps 8 or fewer at relevance 6 or above, and saves its order with `skills rank`. No API key and no API cost: the ranking happens in the session.
+- **Find**: Claude writes 3–5 search phrasings and runs `find … --queries "a;b;c" --raw --json`. Each phrasing is scored as its own query (a skill only has to fit one), and the first three drive repo search. The output is compact (up to 15 candidates, at most 3 per repo, excerpts trimmed to 700 characters, about 2–3k tokens) and labelled untrusted.
+- **Rank**: Claude judges relevance from each skill's own text, applies the 0.6/0.2/0.2 rubric, keeps 8 or fewer at relevance 6 or above, and saves its order with `skills rank`. The ranking happens in the session; the tool itself never calls the Claude API.
 - **Install**: "install 2" means Claude's #2. `install` refuses to resolve a number against an unranked raw list, so a skipped `rank` can't install the wrong thing.
 - **Halts**: the skill tells Claude to show every flagged item and ask; it may add `--yes` only after you say yes for that skill. `--yes` still only approves the exact copy that was scanned (see Approvals).
 
@@ -86,7 +85,7 @@ Verified 2026-12-10 in real headless sessions (`claude -p`, then `--resume` for 
 1. **Resolve the target**: a number or name from `last-search.json`, a GitHub URL (`/tree/<ref>/<path>`, `/blob/<ref>/<path>/SKILL.md`, or a repo root), or a local path.
 2. **Pick the tool**: one of the tools whose adapter accepts the format and that is installed on this machine. If several fit (Claude Code and Codex both take `SKILL.md`), it installs for Claude Code, the tool you're using; `--tool` overrides. Cursor rules need `--project` (Cursor has no file-based global location).
 3. **Quarantine**: the ref is resolved to a commit SHA and **only the skill's folder** is downloaded at that SHA into `~/.skill-manager/quarantine/`. Nothing there is ever executed. Symlinks and submodules are skipped. Limits: 300 files, 2 MB per file, 10 MB in total. Paths that would escape the folder are refused.
-4. **Security scan**: static rules over every file (table below) decide the verdict. With `ANTHROPIC_API_KEY` set, `claude-sonnet-5-5` also writes the 3–5 line summary, with server-side refusal fallback enabled. That review can **add** concerns (which halts) but can never clear a static finding, so a skill's own text can't talk its way past the scan. The summary is always shown.
+4. **Security scan**: static rules over every file (table below) decide the verdict. The 3–5 line summary is built from what the scan found (scripts, dependencies, network and file access) and is always shown. Nothing in a skill's own text can clear a finding.
    - **Clean** (plain instructions, or scripts with no risky calls): installs straight away.
    - **Flagged**: halts, lists each flagged item with file:line, the matching text and why it matters, and installs nothing. Dependencies are listed, never installed.
 5. **Name collisions**: shows both skills and waits for `--on-collision`. `keep` does nothing. `replace` moves the existing one to trash (never a plugin's). `rename` installs as `<name>-2` and rewrites `name:` in its frontmatter so the two don't clash.
@@ -117,8 +116,6 @@ Measured on this machine's 127 installed Claude Code skills: **9 would halt** (7
 | Key | Default | Meaning |
 |---|---|---|
 | `sources` | 1 marketplace + 3 awesome lists | `{kind: "awesome-list" \| "marketplace", repo, path, ref?}` |
-| `models.expand` / `models.rank` | `claude-haiku-5-5` | Query expansion and ranking (only when `ANTHROPIC_API_KEY` is set) |
-| `models.security` | `claude-sonnet-5-5` | Security summary (Phase 3) |
 | `cacheTtlHours` | 24 | Cache lifetime |
 | `maxResults` | 8 | Hard cap on results |
 | `minRelevance` | 6 | Relevance bar (0–10) |
@@ -148,10 +145,9 @@ How each was confirmed:
 - **Disabled plugins.** Plugins disabled in Claude Code settings are still listed if they are in `installed_plugins.json`.
 
 - **GitHub sign-in.** `find` uses the gh CLI's token (`gh auth token`, or `GH_TOKEN`/`GITHUB_TOKEN`) for direct REST calls, not a `gh` process per request: same auth, less overhead. Not signed in, it still works from curated lists and repo search, but GitHub allows no code search and only 60 API calls/hour. Run `gh auth login` for full results.
-- **Heuristic ranking is lexical.** Without an API key, a skill that describes the task in different words can be missed, and a skill sharing two loose words can scrape past the bar. Example: `brand-identity` scored 6.1 for "website → design system". LLM mode (`ANTHROPIC_API_KEY`) and skill mode (Claude ranks `--no-llm` output) judge meaning instead.
-- **LLM use in the CLI.** The brief scopes LLM calls to the UI. The CLI also uses them when `ANTHROPIC_API_KEY` is set, because that gives better ranking. `--no-llm` (what the Claude Code skill uses) never calls the API.
+- **No Claude API.** The tool never calls the Claude API (the brief allowed it for the UI; dropped at your request). Ranking in the CLI and widget is keyword-based; the Claude Code skill gets meaning-based ranking because Claude ranks `--raw` output inside your session.
+- **Keyword ranking is lexical.** A skill that describes the task in different words can be missed, and a skill sharing two loose words can scrape past the bar. Example: `brand-identity` scored 6.1 for "website → design system". Skill mode (Claude ranks `--raw` output) judges meaning instead.
 - **The scan is pattern-based.** It can't prove a script safe, only show what it calls. Skills *about* security trip it: `skill-vetter` describes `curl | bash` and is flagged for it. A halt is a prompt to read, not a verdict.
-- **The LLM security summary** (with `ANTHROPIC_API_KEY`) is wired up but was not run during development (no key on the build machine). Without a key the static summary is shown.
 - **Quarantine and trash are never emptied automatically**, except halted copies after 7 days. Clear `~/.skill-manager/trash/` by hand when you're sure.
 - **Skill-list budget.** See "First use" above. With hundreds of skills installed, a new skill gets only a name in Claude Code's list until it has been used. If `skill-manager` ever stops being picked for plain requests, invoke it once by name.
 - **Freshness** is the repo's last push, not the last commit to the skill's own folder; finding that would cost one API call per candidate.
@@ -163,4 +159,4 @@ npm test            # vitest unit tests (synthetic home dir; never touches your 
 npm run typecheck
 ```
 
-Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `github.ts` (REST + raw client, rate limits), `llm.ts` (Haiku expansion/ranking), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash), `setup.ts` (writes the Claude Code skill from `skill/SKILL.md`). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.
+Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `github.ts` (REST + raw client, rate limits), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash), `setup.ts` (writes the Claude Code skill from `skill/SKILL.md`). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.

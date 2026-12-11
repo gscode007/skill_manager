@@ -3,8 +3,7 @@ import path from "node:path";
 
 /**
  * Static security scan of a quarantined skill. Nothing is executed. The verdict comes
- * from these rules alone; an optional LLM review (install.ts) may add concerns but can
- * never clear a finding.
+ * from these rules alone.
  */
 
 export type Severity = "high" | "medium" | "info";

@@ -70,19 +70,20 @@ program
   .description("search GitHub for skills that fit a plain-English description")
   .argument("<description...>", "what you want the skill to do")
   .option("--queries <list>", "search phrasings to use instead of expanding the description (separate with ;)")
-  .option("--no-llm", "no LLM calls: return raw candidates for the caller (e.g. Claude in-session) to rank")
+  .option("--raw", "return raw candidates for the caller (e.g. Claude in-session) to rank")
+  .addOption(new Option("--no-llm", "old name for --raw").hideHelp())
   .option("--limit <n>", "max results", (v) => Number.parseInt(v, 10))
   .option("--project-dir <dir>", "project whose project-scoped skills count as installed", process.cwd())
   .option("--json", "machine-readable output")
   .action(
     async (
       words: string[],
-      opts: { queries?: string; llm: boolean; limit?: number; projectDir: string; json?: boolean },
+      opts: { queries?: string; raw?: boolean; llm: boolean; limit?: number; projectDir: string; json?: boolean },
     ) => {
       const env = defaultEnv(opts.projectDir);
       const query = words.join(" ");
       const inv = await getInventory(env);
-      const mode: FindMode | undefined = opts.llm ? undefined : "raw";
+      const mode: FindMode | undefined = opts.raw || !opts.llm ? "raw" : undefined;
       const progress = opts.json ? undefined : (m: string) => process.stderr.write(`  … ${m}\n`);
       const r = await find(env, {
         query,
@@ -104,7 +105,7 @@ program
 function formatFind(r: FindResult): string {
   const out: string[] = [];
   const modeNote =
-    r.mode === "llm" ? "ranked by LLM" : r.mode === "raw" ? "raw candidates, unranked by LLM" : "heuristic ranking (no ANTHROPIC_API_KEY)";
+    r.mode === "raw" ? "raw candidates, unranked" : "keyword ranking";
   out.push(`Skills for "${r.query}"  (${modeNote}; ${r.considered} candidates read in ${(r.elapsedMs / 1000).toFixed(1)}s)`);
   out.push("");
   r.results.forEach((c, i) => {
@@ -127,7 +128,7 @@ function formatFind(r: FindResult): string {
 
 program
   .command("rank")
-  .description("after `find --no-llm`: keep these candidates, in this order, as the numbered results `install <n>` uses")
+  .description("after `find --raw`: keep these candidates, in this order, as the numbered results `install <n>` uses")
   .argument("[n...]", "candidate numbers from the raw list, best first")
   .option("--why <line>", "one-line reason for each pick, in the same order (repeatable)", (v: string, acc: string[]) => [...acc, v], [] as string[])
   .option("--none", "nothing fits: clear the numbered results")
@@ -256,7 +257,7 @@ program
   });
 
 function formatScan(s: ScanResult): string[] {
-  const out = [`Security scan: ${s.verdict === "clean" ? "clean" : "FLAGGED"}${s.reviewedBy ? ` (summary by ${s.reviewedBy})` : s.reviewNote ? ` (${s.reviewNote})` : ""}`];
+  const out = [`Security scan: ${s.verdict === "clean" ? "clean" : "FLAGGED"}`];
   out.push(...s.summary.map((l) => `  ${l}`));
   const flagged = s.findings.filter((f) => f.severity !== "info");
   if (flagged.length) {

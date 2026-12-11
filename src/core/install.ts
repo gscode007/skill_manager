@@ -6,7 +6,6 @@ import { describeSource, diffFiles, digestDir, digestOf, download, sourceKey, ty
 import { GitHub, ghToken } from "./github.ts";
 import { exists, readJson } from "./fsutil.ts";
 import { getInventory } from "./inventory.ts";
-import { llmAvailable, securityReview } from "./llm.ts";
 import { assertSafeName, stateDir, tildify } from "./paths.ts";
 import { scanDir, type Finding, type ScanReport } from "./scan.ts";
 import {
@@ -25,12 +24,7 @@ import type { Env, InstalledSkill, Scope, SkillFormat, ToolAdapter, ToolId } fro
 
 export type CollisionChoice = "keep" | "replace" | "rename";
 
-export interface ScanResult extends ScanReport {
-  /** Model that wrote the summary, when the LLM review ran. */
-  reviewedBy?: string;
-  /** Why the LLM review didn't run or failed (static summary used instead). */
-  reviewNote?: string;
-}
+export type ScanResult = ScanReport;
 
 interface Common {
   github?: GitHub;
@@ -67,7 +61,7 @@ export async function resolveTarget(env: Env, target: string | undefined): Promi
 
   const last = await loadLastSearch(env);
   if (last?.candidates && !last.ranked) {
-    throw new Error("the last search returned unranked candidates (find --no-llm); rank them with `skills rank <n...>` first, or install by URL");
+    throw new Error("the last search returned unranked candidates (find --raw); rank them with `skills rank <n...>` first, or install by URL");
   }
   const results = last?.results ?? [];
   const toSource = (e: (typeof results)[number]): SkillSource => ({ kind: "github", repo: e.repo, ref: e.ref, pathInRepo: e.pathInRepo, format: e.format });
@@ -136,31 +130,10 @@ export async function pickTool(adapters: ToolAdapter[], format: SkillFormat, wan
 // ---------------------------------------------------------------------------
 // scanning
 
-async function scanDownloaded(d: Downloaded, cfg: Config, say: (m: string) => void): Promise<ScanResult> {
+async function scanDownloaded(d: Downloaded, say: (m: string) => void): Promise<ScanResult> {
   say("scanning");
   const report: ScanResult = await scanDir(d.dir, d.mainFile);
   if (d.skipped.length) report.findings.push({ severity: "info", rule: "skipped", file: d.skipped.join(", "), why: "not copied (symlinks and submodules are never installed)" });
-  if (!llmAvailable()) {
-    report.reviewNote = "static scan only (no ANTHROPIC_API_KEY for the written summary)";
-    return report;
-  }
-  say(`summarising with ${cfg.models.security}`);
-  try {
-    const md = await fs.readFile(path.join(d.dir, d.mainFile), "utf8");
-    const review = await securityReview(
-      cfg.models.security,
-      d.upstreamName,
-      md,
-      report.summary,
-      report.findings.map((f) => `${f.severity} ${f.rule} ${f.file}${f.line ? `:${f.line}` : ""}: ${f.why}`),
-    );
-    report.reviewedBy = cfg.models.security;
-    if (review.summary.length) report.summary = review.summary;
-    for (const c of review.concerns) report.findings.push({ severity: "medium", rule: "reviewer-concern", file: d.mainFile, why: c });
-    if (review.concerns.length) report.verdict = "flagged";
-  } catch (e) {
-    report.reviewNote = `LLM summary failed (${e instanceof Error ? e.message : String(e)}); static summary shown`;
-  }
   return report;
 }
 
@@ -229,12 +202,12 @@ async function obtain(env: Env, gh: GitHub, cfg: Config, source: SkillSource, ye
     const pending = await takePending(env, key);
     if (pending) {
       say("using the copy you approved");
-      return { d: pending, scan: await scanDownloaded(pending, cfg, () => undefined), approved: true };
+      return { d: pending, scan: await scanDownloaded(pending, () => undefined), approved: true };
     }
   }
   say(`fetching ${describeSource(source)}`);
   const d = await download(env, gh, source);
-  return { d, scan: await scanDownloaded(d, cfg, say), approved: false };
+  return { d, scan: await scanDownloaded(d, say), approved: false };
 }
 
 function haltMessage(name: string, verb: string): string {
