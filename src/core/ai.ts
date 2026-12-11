@@ -49,6 +49,10 @@ async function jsonCall(cfg: Config, system: string, user: string, maxTokens: nu
       ],
     }),
     signal: AbortSignal.timeout(60_000),
+  }).catch((e: unknown) => {
+    // Node reports network errors as "fetch failed"; the cause (ECONNRESET, ENOTFOUND, timeout) is what helps.
+    const cause = e instanceof Error ? ((e.cause as { code?: string } | undefined)?.code ?? e.cause?.toString() ?? e.message) : String(e);
+    throw new Error(`can't reach ${aiHost(cfg)} (${cause})`);
   });
   if (!res.ok) {
     // Never echo the request (it carries the key); the status and the provider's short message are enough.

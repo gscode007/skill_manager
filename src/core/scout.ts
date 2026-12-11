@@ -50,6 +50,8 @@ export interface FindResult {
   githubSignedIn: boolean;
   /** What was sent to the AI provider, if anything (privacy notice). */
   aiSent?: string;
+  /** An AI call failed, so the data may or may not have arrived. */
+  aiFailed?: boolean;
   warnings: string[];
   suggestion?: string;
   elapsedMs: number;
@@ -65,6 +67,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
   const warnings: string[] = [];
   const mode: FindMode = o.mode ?? (o.ai !== false && aiAvailable(cfg) ? "ai" : "heuristic");
   const sent: string[] = [];
+  let aiFailed = false;
   const gh = o.github ?? new GitHub({ token: await ghToken(), cache: Cache.for(env, cfg.cacheTtlHours) });
   const warn = (e: unknown, what: string) => {
     const msg = e instanceof RateLimitedError || e instanceof AuthRequiredError ? e.message : `${what}: ${e instanceof Error ? e.message : String(e)}`;
@@ -82,6 +85,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
       queries = ex.queries;
       aiKeywords = ex.keywords;
     } catch (e) {
+      aiFailed = true;
       warn(e, "AI query expansion (used keywords instead)");
     }
   }
@@ -159,6 +163,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
         if (j.why) c.why = truncate(j.why, 140);
       }
     } catch (e) {
+      aiFailed = true;
       warn(e, "AI ranking (used keyword ranking instead)");
     }
     pool = pool.filter((c) => c.relevance >= cfg.minRelevance);
@@ -202,6 +207,7 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
     considered: fetched.length,
     githubSignedIn: gh.authed,
     ...(sent.length ? { aiSent: `${sent.join(" and ")} to ${aiHost(cfg)}` } : {}),
+    ...(aiFailed ? { aiFailed } : {}),
     warnings,
     elapsedMs: Date.now() - t0,
   };

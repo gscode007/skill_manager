@@ -124,7 +124,7 @@ function formatFind(r: FindResult): string {
     out.push(`Already installed (left out): ${r.alreadyInstalled.map((c) => (c.installed?.as === c.name ? c.name : `${c.name} as ${c.installed?.as}`)).join(", ")}`);
   }
   for (const w of r.warnings) out.push(`note: ${w}`);
-  if (r.aiSent) out.push(`privacy: sent ${r.aiSent} (nothing about your machine or installed skills). Turn off with --no-ai.`);
+  if (r.aiSent) out.push(`privacy: ${r.aiFailed ? "tried to send" : "sent"} ${r.aiSent} (nothing about your machine or installed skills). Turn off with --no-ai.`);
   if (r.results.length) out.push(`\nInstall with: skills install <n>`);
   return out.join("\n");
 }
