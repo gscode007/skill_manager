@@ -107,7 +107,7 @@ program
 function formatFind(r: FindResult): string {
   const out: string[] = [];
   const modeNote =
-    r.mode === "raw" ? "raw candidates, unranked" : r.mode === "ai" ? "ranked by DeepSeek" : "keyword ranking";
+    r.mode === "raw" ? "raw candidates, unranked" : r.mode === "ai" ? "ranked by DeepSeek" : process.env.DEEPSEEK_API_KEY?.trim() ? "keyword ranking" : "keyword ranking; no DEEPSEEK_API_KEY in this terminal";
   out.push(`Skills for "${r.query}"  (${modeNote}; ${r.considered} candidates read in ${(r.elapsedMs / 1000).toFixed(1)}s)`);
   out.push("");
   r.results.forEach((c, i) => {

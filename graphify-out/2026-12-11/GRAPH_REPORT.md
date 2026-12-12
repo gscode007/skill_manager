@@ -1,17 +1,17 @@
 # Graph Report - skill_manager  (2026-12-11)
 
 ## Corpus Check
-- 37 files · ~26,542 words
+- 39 files · ~29,113 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .example 1)
 
 ## Summary
-- 384 nodes · 1034 edges · 15 communities (10 shown, 5 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.85)
+- 403 nodes · 1101 edges · 15 communities (11 shown, 4 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `22bbf4e8`
+- Built from commit: `616a5ad1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,15 +29,15 @@
 - install.ts
 - setup.sh
 - curl-pipe-skill/SKILL.md
-- state.ts
-- Cache
+- cli/index.ts
+- github.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `find()` - 33 edges
-2. `install()` - 29 edges
-3. `GitHub` - 21 edges
-4. `updateOne()` - 20 edges
-5. `Env` - 20 edges
+1. `find()` - 39 edges
+2. `install()` - 32 edges
+3. `GitHub` - 23 edges
+4. `updateOne()` - 21 edges
+5. `Env` - 21 edges
 6. `InstalledSkill` - 16 edges
 7. `ToolAdapter` - 15 edges
 8. `parseFrontmatter()` - 14 edges
@@ -59,19 +59,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (15 total, 5 thin omitted)
+## Communities (15 total, 4 thin omitted)
 
 ### Community 1 - "scout.ts"
 Cohesion: 0.08
-Nodes (57): AuthRequiredError, GhRepo, ghToken(), pMap(), RateLimitedError, rateLimitWait(), sleep(), toRepoMeta() (+49 more)
+Nodes (57): aiHost(), rankWithAi(), GhRepo, ghToken(), pMap(), RateLimitedError, adjacent(), capPerRepo() (+49 more)
 
 ### Community 2 - "package.json"
 Cohesion: 0.07
-Nodes (27): author, bin, skills, dependencies, commander, tsx, yaml, description (+19 more)
+Nodes (28): author, bin, skills, dependencies, commander, tsx, yaml, description (+20 more)
 
 ### Community 3 - "scan.ts"
 Cohesion: 0.11
-Nodes (21): CODE_RULES, CONFIG_FILES, DEP_FILES, dependencyItems(), DOC_EXT, DOC_RULES, excerptOf(), EXEC_BINARY_EXT (+13 more)
+Nodes (22): ScanResult, CODE_RULES, CONFIG_FILES, DEP_FILES, dependencyItems(), DOC_EXT, DOC_RULES, excerptOf() (+14 more)
 
 ### Community 4 - "skill-manager"
 Cohesion: 0.12
@@ -79,7 +79,7 @@ Nodes (15): Commands, Config (`~/.skill-manager/config.json`, written with defau
 
 ### Community 6 - "types.ts"
 Cohesion: 0.07
-Nodes (34): vitest, ClaudeCodeAdapter, InstalledPluginsFile, latestGenerations(), pluginName(), CodexAdapter, checkSkillMd(), CursorAdapter (+26 more)
+Nodes (31): ClaudeCodeAdapter, InstalledPluginsFile, latestGenerations(), pluginName(), CodexAdapter, checkSkillMd(), CursorAdapter, mdcProblems() (+23 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.15
@@ -90,36 +90,40 @@ Cohesion: 0.20
 Nodes (9): Architecture (one core, two front ends), Build order, Build: Skill Manager — scout, inventory, and one-word install for AI agent skills, Install flow ("install" / "install 2"), Scout pipeline, Tool adapters, UI (widget), Why this exists (+1 more)
 
 ### Community 9 - "download.ts"
-Cohesion: 0.14
-Nodes (19): Budget, Copied, describeSource(), digestDir(), digestOf(), download(), finish(), fromGitHub() (+11 more)
+Cohesion: 0.18
+Nodes (17): Budget, Copied, describeSource(), digestDir(), digestOf(), download(), finish(), fromGitHub() (+9 more)
 
 ### Community 10 - "install.ts"
-Cohesion: 0.09
-Nodes (53): Using it from Claude Code (Phase 4), createAdapters(), diffFiles(), Downloaded, sourceKey(), exists(), cancelPending(), Common (+45 more)
+Cohesion: 0.08
+Nodes (61): Optional AI step (DeepSeek), Using it from Claude Code (Phase 4), createAdapters(), diffFiles(), Downloaded, sourceKey(), exists(), cancelPending() (+53 more)
 
-### Community 13 - "state.ts"
-Cohesion: 0.07
-Nodes (28): program, TOOL_IDS, readJson(), CollisionChoice, ScanResult, TrashRecord, UninstallOptions, groupSkills() (+20 more)
+### Community 13 - "cli/index.ts"
+Cohesion: 0.12
+Nodes (17): program, TOOL_IDS, CollisionChoice, defaultEnv(), tildify(), FindMode, rankLastSearch(), rankNone() (+9 more)
+
+### Community 14 - "github.ts"
+Cohesion: 0.08
+Nodes (24): AI_KEY_ENV, aiAvailable(), AiJudgement, AiReview, AiSettings, DEFAULT_AI, expandQuery(), Expansion (+16 more)
 
 ## Knowledge Gaps
-- **86 isolated node(s):** `name`, `version`, `description`, `skills`, `test` (+81 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 118 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **90 isolated node(s):** `name`, `version`, `description`, `skills`, `test` (+85 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 123 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `types.ts` to `scout.ts`, `package.json`, `install.ts`?**
+- **Why does `vitest` connect `package.json` to `scout.ts`, `types.ts`, `install.ts`, `cli/index.ts`, `github.ts`?**
   _High betweenness centrality (0.082) - this node is a cross-community bridge._
-- **Why does `find()` connect `scout.ts` to `download.ts`, `install.ts`, `skill-manager`, `state.ts`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+- **Why does `find()` connect `scout.ts` to `install.ts`, `skill-manager`, `cli/index.ts`, `github.ts`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Why does `skill-manager` connect `skill-manager` to `install.ts`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `find()` (e.g. with `Commands` and `How `find` works`) actually correct?**
-  _`find()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 4 inferred relationships involving `install()` (e.g. with `Commands` and `How `install` works`) actually correct?**
-  _`install()` has 4 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Are the 4 inferred relationships involving `find()` (e.g. with `Commands` and `How `find` works`) actually correct?**
+  _`find()` has 4 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 5 inferred relationships involving `install()` (e.g. with `Commands` and `How `install` works`) actually correct?**
+  _`install()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `description` to the rest of the system?**
-  _86 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _90 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `scout.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07536231884057971 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07598371777476255 - nodes in this community are weakly interconnected._

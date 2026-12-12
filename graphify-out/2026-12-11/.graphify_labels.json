@@ -12,6 +12,6 @@
   "10": "install.ts",
   "11": "setup.sh",
   "12": "curl-pipe-skill/SKILL.md",
-  "13": "state.ts",
-  "14": "Cache"
+  "13": "cli/index.ts",
+  "14": "github.ts"
 }
