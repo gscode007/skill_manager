@@ -87,7 +87,7 @@ export function InstalledTab({ data, error, onReload, onChanged }: { data: Insta
 
       {tools.map((t) => (
         <section key={t.tool}>
-          <h2 className="sticky top-0 z-10 -mx-4 flex items-baseline gap-2 border-b border-line bg-bg/95 px-4 py-2 text-sm font-semibold backdrop-blur">
+          <h2 className="sticky top-0 z-10 flex items-baseline gap-2 border-b border-line bg-bg/95 py-2 text-sm font-semibold backdrop-blur">
             {t.label}
             <span className="text-xs font-normal text-fg-3">{t.detected ? `${f ? `${t.shown.length} of ` : ""}${t.skills.length} skills` : "not detected on this machine"}</span>
           </h2>
@@ -137,8 +137,16 @@ function Row({ s, busy, onUpdate, onRemove }: { s: InstalledRow; busy: boolean; 
           <span className="truncate text-sm font-medium" title={s.path}>
             {s.name}
           </span>
-          {s.managed && <Badge title="Installed by skill-manager">managed</Badge>}
-          {s.linked && <Badge title="A link to a folder elsewhere">link</Badge>}
+          {s.managed && (
+            <span className="shrink-0 text-xs text-fg-3" title="Installed by skill-manager">
+              managed
+            </span>
+          )}
+          {s.linked && (
+            <span className="shrink-0 text-xs text-fg-3" title="A link to a folder elsewhere">
+              link
+            </span>
+          )}
           {s.problems.length > 0 && (
             <Badge tone="warn" title={s.problems.join("; ")}>
               frontmatter

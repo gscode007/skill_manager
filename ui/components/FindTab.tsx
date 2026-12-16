@@ -66,11 +66,12 @@ export function FindTab({ status, onChanged }: { status: Status | null; onChange
   const show: Show = {
     tools: new Set(all.map((c) => [...c.tools].sort().join(","))).size > 1,
     rel: new Set([...byName, ...suggestions, ...more].map((c) => c.relevance)).size > 1,
+    underused: !all.every((c) => c.underused),
   };
   // The one filled Install button goes to the best result you don't have yet.
   const topUrl = [...byName, ...suggestions].find((c) => !justInstalled.has(c.url))?.url;
   const card = (c: ScoredCandidate, n?: number, installed?: boolean) => (
-    <Card key={c.url} c={c} n={n} show={show} top={c.url === topUrl} installed={installed ?? justInstalled.has(c.url)} onInstall={() => setInstalling(c)} onPreview={() => setPreviewing(c)} />
+    <Card key={c.url} c={c} n={n} layout={n === undefined ? "plain" : "ranked"} show={show} top={c.url === topUrl} installed={installed ?? justInstalled.has(c.url)} onInstall={() => setInstalling(c)} onPreview={() => setPreviewing(c)} />
   );
 
   return (
@@ -235,10 +236,17 @@ function Trending({ justInstalled, onInstall, onPreview }: { justInstalled: Set<
   }, []);
 
   const items = data?.items ?? [];
-  const show: Show = { tools: new Set(items.map((c) => [...c.tools].sort().join(","))).size > 1, rel: false };
+  // The feed is split into underused and rising groups, so the badge would only repeat the group title.
+  const show: Show = { tools: new Set(items.map((c) => [...c.tools].sort().join(","))).size > 1, rel: false, underused: false };
+  // Momentum bars are scaled to the fastest riser, the one figure in the feed that gets the accent.
+  const scale = Math.max(0, ...items.map((c) => c.starsPerDay ?? 0));
+  const groups = [
+    { title: "Underused", note: "well made and getting attention, few installs so far", items: items.filter((c) => c.underused) },
+    { title: "Rising", note: "gaining stars fast", items: items.filter((c) => !c.underused) },
+  ].filter((g) => g.items.length);
   return (
     <section className="space-y-2">
-      <div className="flex items-baseline gap-3">
+      <div className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-3">
         <h3 className="text-sm font-medium text-fg">Trending and underused</h3>
         <p className="text-xs text-fg-3">New skill repos gaining stars fast or posted on Hacker News. Skills you have are left out.</p>
       </div>
@@ -249,13 +257,18 @@ function Trending({ justInstalled, onInstall, onPreview }: { justInstalled: Set<
         </p>
       )}
       {data && !items.length && <Empty>Nothing new is trending right now. Describe what you want a skill to do above.</Empty>}
-      {items.length > 0 && (
-        <List>
-          {items.map((c) => (
-            <Card key={c.url} c={c} show={show} top={false} feed installed={justInstalled.has(c.url)} onInstall={() => onInstall(c)} onPreview={() => onPreview(c)} />
-          ))}
-        </List>
-      )}
+      {groups.map((g) => (
+        <div key={g.title} className="space-y-2 pt-2">
+          <h4 className="text-xs text-fg-3">
+            <span className="font-medium text-fg-2">{g.title}</span> · {g.note}
+          </h4>
+          <List layout="feed">
+            {g.items.map((c) => (
+              <Card key={c.url} c={c} layout="feed" scale={scale} show={show} top={false} installed={justInstalled.has(c.url)} onInstall={() => onInstall(c)} onPreview={() => onPreview(c)} />
+            ))}
+          </List>
+        </div>
+      ))}
       {data?.webSent && <p className="text-xs text-fg-3">Privacy: sent {data.webSent} (nothing about your machine or installed skills).</p>}
     </section>
   );
@@ -264,39 +277,57 @@ function Trending({ justInstalled, onInstall, onPreview }: { justInstalled: Set<
 interface Show {
   tools: boolean;
   rel: boolean;
+  /** False when every row is underused, so the badge would say nothing. */
+  underused: boolean;
 }
 
 /**
- * Rows share one grid. At lg they read as a registry table (rank, skill, repository, stars, updated, action);
- * below that, the repository and dates fold into a meta line under the description.
+ * Rows share one grid. At lg they read as a registry table (rank, skill, repository, installs, stars, updated, action);
+ * below that, the repository and figures fold into a meta line under the description.
+ * `ranked` lists lead with the rank; `plain` lists have none, so no empty gutter; the `feed` shows stars per day instead of the update date.
  */
-const COLS = "grid-cols-[1rem_minmax(0,1fr)_auto] gap-x-3 lg:grid-cols-[1rem_minmax(0,1fr)_minmax(0,14rem)_4.5rem_4rem_5.5rem_5.5rem] lg:gap-x-6";
+type Layout = "ranked" | "plain" | "feed";
+const COLS: Record<Layout, string> = {
+  ranked: "grid-cols-[1rem_minmax(0,1fr)_auto] gap-x-3 lg:grid-cols-[1rem_minmax(0,1fr)_minmax(0,14rem)_4.5rem_4.5rem_5.5rem_5.5rem] lg:gap-x-6",
+  plain: "grid-cols-[minmax(0,1fr)_auto] gap-x-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_4.5rem_4.5rem_5.5rem_5.5rem] lg:gap-x-6",
+  feed: "grid-cols-[minmax(0,1fr)_auto] gap-x-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_4.5rem_4.5rem_5.5rem_5.5rem] lg:gap-x-6",
+};
 
 const fmtCompact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 /** skills.sh installs as 173K; a dash when the skill wasn't looked up. */
 const installsText = (c: ScoredCandidate) => (c.signals?.installs === undefined ? "–" : fmtCompact.format(c.signals.installs));
+const fmtInt = new Intl.NumberFormat("en");
+/** Stars as 7,047; stars per day as a whole number, +305. */
+const starsText = (n: number) => fmtInt.format(n);
+const perDayText = (n: number) => `+${fmtInt.format(Math.round(n))}`;
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
       <h3 className="text-xs font-medium text-fg-3">{title}</h3>
-      <List>{children}</List>
+      <List layout="ranked">{children}</List>
     </section>
   );
 }
 
-function List({ children }: { children: ReactNode }) {
+function List({ layout = "plain", children }: { layout?: Layout; children: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-card border border-line bg-card shadow-card">
-      <div aria-hidden className={`hidden border-b border-line px-4 py-2 text-xs text-fg-3 lg:grid ${COLS}`}>
-        <span />
+      <div aria-hidden className={`hidden border-b border-line px-4 py-2 text-xs text-fg-3 lg:grid ${COLS[layout]}`}>
+        {layout === "ranked" && <span />}
         <span>Skill</span>
         <span>Repository</span>
         <span className="text-right" title="Installs through skills.sh">
           Installs
         </span>
         <span className="text-right">Stars</span>
-        <span>Updated</span>
+        {layout === "feed" ? (
+          <span className="text-right" title="GitHub stars per day since the repo was created">
+            Per day
+          </span>
+        ) : (
+          <span>Updated</span>
+        )}
         <span />
       </div>
       <ol className="divide-y divide-line">{children}</ol>
@@ -312,12 +343,35 @@ function Star() {
   );
 }
 
-/** `feed`: the trending list, where every row is trending, so that label would say nothing. */
-function Card({ c, n, show, top, feed, installed, onInstall, onPreview }: { c: ScoredCandidate; n?: number | undefined; show: Show; top: boolean; feed?: boolean; installed: boolean; onInstall: () => void; onPreview: () => void }) {
+/** In the `feed` every row is trending, so that label would say nothing; `scale` is the fastest riser's stars per day. */
+function Card({
+  c,
+  n,
+  layout,
+  scale = 0,
+  show,
+  top,
+  installed,
+  onInstall,
+  onPreview,
+}: {
+  c: ScoredCandidate;
+  n?: number | undefined;
+  layout: Layout;
+  scale?: number;
+  show: Show;
+  top: boolean;
+  installed: boolean;
+  onInstall: () => void;
+  onPreview: () => void;
+}) {
+  const feed = layout === "feed";
   const tools = show.tools ? c.tools.map((t) => TOOL_LABEL[t] ?? t).join(", ") : "";
+  const perDay = c.starsPerDay ? perDayText(c.starsPerDay) : "";
+  const lead = !!c.starsPerDay && c.starsPerDay === scale;
   return (
-    <li className={`grid items-start px-4 py-4 hover:bg-hover ${MOTION} ${COLS}`}>
-      <span className="text-right font-mono text-xs leading-5 text-fg-3 tabular-nums">{n ?? ""}</span>
+    <li className={`grid items-start px-4 py-4 hover:bg-hover ${MOTION} ${COLS[layout]}`}>
+      {layout === "ranked" && <span className="text-right font-mono text-xs leading-5 text-fg-3 tabular-nums">{n ?? ""}</span>}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={onPreview} title="Preview: files, SKILL.md and security scan" className="min-w-0 truncate text-left text-title font-medium underline-offset-4 hover:underline">
@@ -330,7 +384,7 @@ function Card({ c, n, show, top, feed, installed, onInstall, onPreview }: { c: S
               Trending
             </Badge>
           )}
-          {c.underused && (
+          {c.underused && show.underused && (
             <Badge tone="warn" title="Strong, well-made match with real attention (stars or posts) but few installs so far">
               Underused
             </Badge>
@@ -339,17 +393,21 @@ function Card({ c, n, show, top, feed, installed, onInstall, onPreview }: { c: S
         <p className={`mt-1 text-desc text-fg-2 ${top ? "line-clamp-3" : "line-clamp-2"}`} title={c.why}>
           {c.why}
         </p>
-        <p className={`mt-2 flex flex-wrap gap-x-3 font-mono text-xs text-fg-3 ${tools || show.rel || c.starsPerDay ? "" : "lg:hidden"}`}>
+        <p className={`mt-2 flex flex-wrap gap-x-3 font-mono text-xs text-fg-3 ${tools || show.rel || (perDay && !feed) ? "" : "lg:hidden"}`}>
           <span className="truncate lg:hidden">{c.repo}</span>
           {c.signals?.installs !== undefined && <span className="tabular-nums lg:hidden">{installsText(c)} installs</span>}
           {c.meta && (
             <span className="flex items-center gap-1 tabular-nums lg:hidden">
               <Star />
-              {c.meta.stars}
+              {starsText(c.meta.stars)}
             </span>
           )}
-          {c.meta && <span className="lg:hidden">updated {ago(c.meta.pushedAt)}</span>}
-          {c.starsPerDay ? <span title="GitHub stars per day since the repo was created">+{c.starsPerDay} stars/day</span> : null}
+          {c.meta && !feed && <span className="lg:hidden">updated {ago(c.meta.pushedAt)}</span>}
+          {perDay && (
+            <span className={`tabular-nums ${feed ? "lg:hidden" : ""} ${lead ? "font-medium text-accent-ink" : ""}`} title="GitHub stars per day since the repo was created">
+              {perDay} stars/day
+            </span>
+          )}
           {tools && <span>{tools}</span>}
           {show.rel && <span title="relevance (0–10)">{c.relevance} match</span>}
         </p>
@@ -362,11 +420,22 @@ function Card({ c, n, show, top, feed, installed, onInstall, onPreview }: { c: S
         {c.meta && (
           <>
             <Star />
-            {c.meta.stars}
+            {starsText(c.meta.stars)}
           </>
         )}
       </span>
-      <span className="hidden text-xs leading-5 text-fg-2 lg:block">{c.meta ? ago(c.meta.pushedAt) : ""}</span>
+      {feed ? (
+        <span className="hidden flex-col items-end gap-1 lg:flex">
+          <span className={`font-mono text-xs leading-5 tabular-nums ${lead ? "font-medium text-accent-ink" : "text-fg-2"}`}>{perDay}</span>
+          {scale > 0 && c.starsPerDay ? (
+            <span aria-hidden className="flex h-0.5 w-full justify-end rounded-full bg-line">
+              <span className={`h-full rounded-full ${lead ? "bg-accent-ink" : "bg-fg-3"}`} style={{ width: `${Math.max(4, (c.starsPerDay / scale) * 100)}%` }} />
+            </span>
+          ) : null}
+        </span>
+      ) : (
+        <span className="hidden text-xs leading-5 text-fg-2 lg:block">{c.meta ? ago(c.meta.pushedAt) : ""}</span>
+      )}
       <div className="-my-1 justify-self-end">
         {(!installed || c.upgrade) && (
           <Button variant={top ? "primary" : "secondary"} size="sm" onClick={onInstall}>

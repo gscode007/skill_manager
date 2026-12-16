@@ -168,7 +168,7 @@ export function Widget() {
             <div hidden={tab !== "find"}>
               <div className="hidden px-4 pt-4 md:block">
                 <h2 className="mb-3 text-lg font-medium">Find skills</h2>
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="flex divide-x divide-line overflow-hidden rounded-card border border-line bg-card">
                   <Stat label="Installed" value={installedCount} note={installed ? `across ${installed.tools.filter((t) => t.skills.length).length} tools` : ""} onClick={() => setTab("installed")} />
                   <Stat
                     label="Updates waiting"
@@ -221,10 +221,13 @@ export function Widget() {
 /** A dashboard figure: label, number, what it means. Clicking opens the tab behind it. */
 function Stat({ label, value, note, onClick }: { label: string; value: number | undefined; note: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={`rounded-card border border-line bg-card p-4 text-left hover:border-line-strong ${MOTION}`}>
-      <p className="text-xs text-fg-3">{label}</p>
-      <p className="mt-1 text-2xl leading-8 font-medium tabular-nums">{value ?? "–"}</p>
-      <p className="mt-1 truncate text-xs text-fg-3">{note}</p>
+    <button onClick={onClick} className={`min-w-0 flex-1 px-4 py-3 text-left hover:bg-hover ${MOTION}`}>
+      <p className="truncate text-xs text-fg-3">{label}</p>
+      <p className="mt-1 flex items-baseline gap-2">
+        {/* A zero is good news or nothing to do, so it steps back. */}
+        <span className={`text-xl leading-7 font-medium tabular-nums ${value ? "text-fg" : "text-fg-3"}`}>{value ?? "–"}</span>
+        <span className="hidden truncate text-xs text-fg-3 lg:inline">{note}</span>
+      </p>
     </button>
   );
 }
