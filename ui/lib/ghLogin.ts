@@ -1,4 +1,6 @@
 import { execFile, spawn, type ChildProcess } from "node:child_process";
+import type { TokenSource } from "../../src/core/github.ts";
+import { deleteStoredToken, pollForToken, requestDeviceCode, saveStoredToken, type PollResult } from "../../src/core/githubAuth.ts";
 
 /**
  * GitHub sign-in through the gh CLI's device flow (`gh auth login --web`).
@@ -36,6 +38,8 @@ export function loginSnapshot(): LoginSnapshot {
 export async function startLogin(): Promise<LoginSnapshot> {
   const s = session();
   if (s.state === "starting" || s.state === "waiting") return loginSnapshot();
+  // No gh on this machine (common on a Mac without Homebrew): run GitHub's device flow ourselves.
+  if (!(await ghInstalled())) return startDeviceLogin();
 
   const proc = spawn("gh", ["auth", "login", "--hostname", "github.com", "--git-protocol", "https", "--web", "--skip-ssh-key"], {
     windowsHide: true,
@@ -106,9 +110,72 @@ export function cancelLogin(): LoginSnapshot {
   return loginSnapshot();
 }
 
-/** `gh auth logout`: revokes gh's token on GitHub and removes it locally. */
-export function logout(): Promise<void> {
+function ghInstalled(): Promise<boolean> {
+  return new Promise((resolve) => execFile("gh", ["--version"], { timeout: 5000, windowsHide: true }, (err) => resolve(!err)));
+}
+
+/**
+ * The same sign-in without gh: ask GitHub for a code, show it, and poll until it's approved (githubAuth.ts).
+ * The token is saved to ~/.skill-manager/github-token and never reaches the browser.
+ */
+async function startDeviceLogin(): Promise<LoginSnapshot> {
+  const cur: Session = { state: "starting" };
+  g.__ghLogin = cur;
+  let code;
+  try {
+    code = await requestDeviceCode();
+  } catch (e) {
+    cur.state = "failed";
+    cur.message = e instanceof Error ? e.message : String(e);
+    return loginSnapshot();
+  }
+  cur.state = "waiting";
+  cur.code = code.userCode;
+  cur.url = code.verificationUri;
+
+  const deadline = Date.now() + code.expiresIn * 1000;
+  let interval = code.interval;
+  const live = () => g.__ghLogin === cur && cur.state === "waiting";
+  const tick = async () => {
+    if (!live()) return;
+    if (Date.now() > deadline) {
+      cur.state = "failed";
+      cur.message = "The code expired before it was approved. Start again to get a new one.";
+      return;
+    }
+    let r: PollResult;
+    try {
+      r = await pollForToken(code.deviceCode);
+    } catch {
+      r = { kind: "pending" }; // a network blip: try again next tick
+    }
+    if (!live()) return;
+    if (r.kind === "token") {
+      await saveStoredToken(r.token);
+      const who = await githubUser(r.token);
+      cur.state = "done";
+      cur.message = who ? `Signed in as ${who}.` : "Signed in.";
+      return;
+    }
+    if (r.kind === "failed") {
+      cur.state = "failed";
+      cur.message = r.message;
+      return;
+    }
+    if (r.kind === "slow_down") interval = r.interval;
+    cur.timer = setTimeout(() => void tick(), interval * 1000);
+  };
+  cur.timer = setTimeout(() => void tick(), interval * 1000);
+  return loginSnapshot();
+}
+
+/** Sign out: delete the widget's own saved token, or `gh auth logout` (revokes gh's token and removes it locally). */
+export async function logout(source: TokenSource | undefined): Promise<void> {
   g.__ghLogin = { state: "idle" };
+  if (source === "app") {
+    await deleteStoredToken();
+    return;
+  }
   return new Promise((resolve, reject) => {
     execFile("gh", ["auth", "logout", "--hostname", "github.com"], { timeout: 20_000, windowsHide: true }, (err, stdout, stderr) => {
       if (err) reject(new Error(lastLine(String(stderr) + String(stdout)) || err.message));

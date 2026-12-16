@@ -6,8 +6,8 @@ import { Sheet } from "./Sheet.tsx";
 import { Badge, Button, ErrorBox, Spinner, StatusDot } from "./ui.tsx";
 
 /**
- * Sign in to GitHub with the gh CLI's device flow: show the one-time code, open github.com/login/device,
- * and poll until the user approves it there. The token stays in gh's credential store.
+ * Sign in to GitHub with a device flow (gh's when gh is installed, else the app's own): show the one-time code,
+ * open github.com/login/device, and poll until the user approves it there. The token never reaches the browser.
  */
 export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onChanged: (message?: string) => void }) {
   const [gh, setGh] = useState<GitHubState | null>(null);
@@ -92,7 +92,7 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
               <span>
                 Signed in{gh.user ? <> as <span className="font-semibold">{gh.user}</span></> : null}
               </span>
-              <Badge>{gh.source === "env" ? "GH_TOKEN" : "gh CLI"}</Badge>
+              <Badge>{gh.source === "env" ? "GH_TOKEN" : gh.source === "app" ? "this app" : "gh CLI"}</Badge>
             </div>
             <p className="text-fg-2">Code search is on and GitHub's limits are higher.</p>
             {gh.source === "env" ? (
@@ -111,8 +111,8 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
               Not signed in. Without GitHub, <span className="font-medium">code search is off</span> and searches hit lower limits.
             </p>
             <p className="text-fg-2">
-              Sign-in runs <code className="rounded border border-line bg-raised px-1 font-mono">gh auth login</code> on this computer. You approve a one-time code on github.com, and gh
-              keeps the token in its own credential store. This app never sees your password, and the token never reaches the browser.
+              You approve a one-time code on github.com. If the GitHub CLI (gh) is installed, it signs in and keeps the token; otherwise this app keeps a read-only token (public data
+              only) in ~/.skill-manager. This app never sees your password, and the token never reaches the browser.
             </p>
             {failed && gh.login.message && <ErrorBox>{gh.login.message}</ErrorBox>}
             <Button variant="primary" onClick={() => void act("login")} disabled={busy}>
@@ -124,7 +124,7 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
         {waiting && gh.login.code && (
           <div className="space-y-3">
             <ol className="list-decimal space-y-1 pl-4 text-fg-2">
-              <li>Copy this one-time code (it's already on your clipboard).</li>
+              <li>Copy this one-time code.</li>
               <li>Open GitHub, paste the code and approve.</li>
             </ol>
             <div className="flex items-center gap-2">

@@ -12,7 +12,7 @@ export interface Status {
 export interface GitHubState {
   signedIn: boolean;
   user?: string;
-  source?: "gh" | "env";
+  source?: "gh" | "env" | "app";
   login: { state: "idle" | "starting" | "waiting" | "done" | "failed" | "cancelled"; code?: string; url?: string; message?: string };
 }
 

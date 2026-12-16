@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { readStoredToken } from "./githubAuth.ts";
 import type { Cache } from "./state.ts";
 import type { RepoMeta } from "./types.ts";
 
@@ -15,19 +16,28 @@ export class AuthRequiredError extends Error {}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+export type TokenSource = "env" | "gh" | "app";
+
 /**
- * GitHub token, from GH_TOKEN / GITHUB_TOKEN or `gh auth token` (the gh CLI login).
- * Never logged or written anywhere.
+ * GitHub token and where it came from: GH_TOKEN / GITHUB_TOKEN, then `gh auth token` (the gh CLI login),
+ * then the widget's own sign-in (githubAuth.ts, for machines without gh). Never logged.
  */
-export async function ghToken(): Promise<string | undefined> {
+export async function ghTokenWithSource(): Promise<{ token: string; source: TokenSource } | undefined> {
   const env = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-  if (env) return env;
-  return new Promise((resolve) => {
+  if (env) return { token: env, source: "env" };
+  const gh = await new Promise<string | undefined>((resolve) => {
     execFile("gh", ["auth", "token"], { timeout: 5000, windowsHide: true }, (err, stdout) => {
       const t = String(stdout ?? "").trim();
       resolve(err || !t ? undefined : t);
     });
   });
+  if (gh) return { token: gh, source: "gh" };
+  const stored = await readStoredToken();
+  return stored ? { token: stored, source: "app" } : undefined;
+}
+
+export async function ghToken(): Promise<string | undefined> {
+  return (await ghTokenWithSource())?.token;
 }
 
 export interface GitHubOptions {
