@@ -14,6 +14,15 @@ export type SkillSource =
 
 export const LIMITS = { files: 300, totalBytes: 10 * 1024 * 1024, fileBytes: 2 * 1024 * 1024 };
 
+/** Images, audio and video: an agent never reads them, so an oversized one is left out instead of refusing the skill. */
+const MEDIA = /\.(png|jpe?g|gif|webp|avif|bmp|tiff?|ico|heic|svg|psd|mp4|mov|webm|mkv|avi|m4v|mp3|wav|ogg|m4a|flac)$/i;
+
+/** Oversized media gets skipped (with this note); anything else oversized still refuses the skill (see Budget). */
+export function oversizedMedia(rel: string, size: number | undefined): string | undefined {
+  if (size === undefined || size <= LIMITS.fileBytes || !MEDIA.test(rel)) return undefined;
+  return `${rel} (${(size / 1024 / 1024).toFixed(1)} MB media file, over the ${LIMITS.fileBytes / 1024 / 1024} MB limit)`;
+}
+
 /** A skill copied into quarantine. Nothing in `dir` is ever executed. */
 export interface Downloaded {
   source: SkillSource;
@@ -29,7 +38,7 @@ export interface Downloaded {
   upstreamName: string;
   description: string;
   contentHash: string;
-  /** Files left out (symlinks, submodules) with the reason. */
+  /** Files left out (symlinks, submodules, oversized media) with the reason. */
   skipped: string[];
 }
 
@@ -143,7 +152,12 @@ class Budget {
   }
 }
 
-async function writeFile(dir: string, rel: string, data: Buffer, files: Record<string, string>, budget: Budget): Promise<void> {
+async function writeFile(dir: string, rel: string, data: Buffer, files: Record<string, string>, budget: Budget, skipped: string[]): Promise<void> {
+  const media = oversizedMedia(rel, data.length);
+  if (media) {
+    skipped.push(media);
+    return;
+  }
   budget.add(data.length, rel);
   const target = safeJoin(dir, rel);
   await fs.mkdir(path.dirname(target), { recursive: true });
@@ -162,7 +176,7 @@ async function fromGitHub(gh: GitHub, s: Extract<SkillSource, { kind: "github" }
     const e = entries.find((x) => x.path === s.pathInRepo && x.type === "blob");
     if (!e && !truncated) throw new Error(`${s.pathInRepo} not found in ${s.repo}@${commit.sha.slice(0, 7)}`);
     const name = path.posix.basename(s.pathInRepo);
-    await writeFile(dir, name, await gh.rawBytes(s.repo, commit.sha, s.pathInRepo), files, budget);
+    await writeFile(dir, name, await gh.rawBytes(s.repo, commit.sha, s.pathInRepo), files, budget, skipped);
     return { mainFile: name, sha: commit.sha, ...(e ? { treeSha: e.sha } : {}), files, skipped };
   }
 
@@ -179,7 +193,8 @@ async function fromGitHub(gh: GitHub, s: Extract<SkillSource, { kind: "github" }
     const rel = e.path.slice(prefix.length);
     if (e.type === "commit") skipped.push(`${rel} (git submodule)`);
     else if (e.mode === "120000") skipped.push(`${rel} (symlink)`);
-    else await writeFile(dir, rel, await gh.rawBytes(s.repo, commit.sha, e.path), files, budget);
+    else if (oversizedMedia(rel, e.size)) skipped.push(oversizedMedia(rel, e.size) as string); // known from the tree: don't download it
+    else await writeFile(dir, rel, await gh.rawBytes(s.repo, commit.sha, e.path), files, budget, skipped);
   }
   return { mainFile: "SKILL.md", sha: commit.sha, treeSha: folder?.sha ?? commit.tree, files, skipped };
 }
@@ -202,7 +217,7 @@ async function fromLocal(s: Extract<SkillSource, { kind: "local" }>, dir: string
   const src = path.resolve(s.path);
   if (s.format === "cursor-mdc") {
     const name = path.basename(src);
-    await writeFile(dir, name, await fs.readFile(src), files, budget);
+    await writeFile(dir, name, await fs.readFile(src), files, budget, skipped);
     return { mainFile: name, sha: "local", files, skipped };
   }
   const walk = async (rel: string): Promise<void> => {
@@ -211,7 +226,7 @@ async function fromLocal(s: Extract<SkillSource, { kind: "local" }>, dir: string
       if (ent.isSymbolicLink()) skipped.push(`${r} (symlink)`);
       else if (ent.isDirectory()) {
         if (ent.name !== ".git") await walk(r);
-      } else if (ent.isFile()) await writeFile(dir, r, await fs.readFile(path.join(src, r)), files, budget);
+      } else if (ent.isFile()) await writeFile(dir, r, await fs.readFile(path.join(src, r)), files, budget, skipped);
     }
   };
   await walk("");

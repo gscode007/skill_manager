@@ -141,7 +141,7 @@ export async function pickTool(adapters: ToolAdapter[], format: SkillFormat, wan
 async function scanDownloaded(d: Downloaded, cfg: Config, useAi: boolean, say: (m: string) => void): Promise<ScanResult> {
   say("scanning");
   const report: ScanResult = await scanDir(d.dir, d.mainFile);
-  if (d.skipped.length) report.findings.push({ severity: "info", rule: "skipped", file: d.skipped.join(", "), why: "not copied (symlinks and submodules are never installed)" });
+  if (d.skipped.length) report.findings.push({ severity: "info", rule: "skipped", file: d.skipped.join(", "), why: "not copied (symlinks and submodules are never installed; images and videos over 2 MB are left out)" });
   if (!useAi) return report;
   // Privacy: only public GitHub skills go to the AI. A local skill could be private, so it never leaves this machine.
   if (d.source.kind !== "github") {

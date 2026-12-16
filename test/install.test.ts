@@ -239,6 +239,22 @@ describe("install / update / uninstall (local sources)", () => {
   });
 });
 
+describe("download size limits", () => {
+  const big = "x".repeat(3 * 1024 * 1024);
+
+  it("skips an oversized image instead of refusing the skill", async () => {
+    const src = skillDir({ "SKILL.md": "---\nname: pics\ndescription: d\n---\nbody", "docs/avatar.png": big, "ref/notes.md": "ok" });
+    const d = await download(env, noNet, { kind: "local", path: src, format: "skill-md" });
+    expect(Object.keys(d.files).sort()).toEqual(["SKILL.md", "ref/notes.md"]);
+    expect(d.skipped).toEqual([expect.stringMatching(/^docs\/avatar\.png \(3\.0 MB media file/)]);
+  });
+
+  it("still refuses an oversized script", async () => {
+    const src = skillDir({ "SKILL.md": "---\nname: big\ndescription: d\n---\nbody", "scripts/run.js": big });
+    await expect(download(env, noNet, { kind: "local", path: src, format: "skill-md" })).rejects.toThrow(/scripts\/run\.js is 3072 KB; files over 2 MB are refused/);
+  });
+});
+
 describe("GitHub download (mocked)", () => {
   it("fetches only the skill folder at a pinned commit, skipping symlinks", async () => {
     const sha = "a".repeat(40);
