@@ -127,7 +127,9 @@ npm install
 npm run desktop:dist      # builds the widget, then dist/desktop/Skills-<version>-<arch>.dmg (and a .zip)
 ```
 
-Open the `.dmg` and drag Skills to Applications. It isn't notarized: a copy you built yourself opens normally. A copy downloaded from elsewhere needs right-click → Open the first time.
+Open the `.dmg` and drag Skills to Applications. It isn't notarized: a copy you built yourself opens normally. A downloaded copy is blocked the first time: open it once, then click **Open Anyway** in System Settings → Privacy & Security.
+
+**No Mac? GitHub builds it.** `.github/workflows/mac-app.yml` builds the Apple Silicon `.dmg` on GitHub's Mac runners. Push a tag (`git tag v0.1.0 && git push origin v0.1.0`) and it publishes a GitHub Release with the `.dmg` and install steps. The app's version comes from the tag. Or run **Mac app** from the Actions tab to get the `.dmg` as a build artifact without a release.
 
 - **Right-click the icon** (or Ctrl-click) for: Open in Browser, the project folder (**Change Project Folder…**), Restart Server, Show Server Log, Open at Login, and Quit.
 - **Same server as the CLI.** It runs `skills ui --no-open` on port 4422, through Electron's Node. A widget server already running from a terminal is reused, unless you picked a different project folder in the app. Quitting stops the server only if the app started it.
