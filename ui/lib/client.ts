@@ -9,6 +9,13 @@ export interface Status {
   githubSignedIn: boolean;
 }
 
+export interface GitHubState {
+  signedIn: boolean;
+  user?: string;
+  source?: "gh" | "env";
+  login: { state: "idle" | "starting" | "waiting" | "done" | "failed" | "cancelled"; code?: string; url?: string; message?: string };
+}
+
 export interface InstalledRow {
   name: string;
   description: string;

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getJson, postStream, type InstalledData, type Status, type UpdateOutcome } from "../lib/client.ts";
 import { FindTab } from "./FindTab.tsx";
+import { GitHubSheet } from "./GitHubSheet.tsx";
 import { InstalledTab } from "./InstalledTab.tsx";
 import { UpdatesTab } from "./UpdatesTab.tsx";
 
@@ -23,6 +24,7 @@ export function Widget() {
   const [installedError, setInstalledError] = useState("");
   const [updates, setUpdates] = useState<UpdatesState>({ checking: false, progress: "", results: null, error: "", checkedAt: 0 });
   const [toast, setToast] = useState("");
+  const [showGitHub, setShowGitHub] = useState(false);
 
   const loadInstalled = useCallback(async () => {
     try {
@@ -53,12 +55,16 @@ export function Widget() {
     [loadInstalled, checkUpdates],
   );
 
-  useEffect(() => {
+  const loadStatus = useCallback(() => {
     getJson<Status>("/api/status").then(setStatus, () => setStatus(null));
+  }, []);
+
+  useEffect(() => {
+    loadStatus();
     void loadInstalled();
     void checkUpdates();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
-  }, [loadInstalled, checkUpdates]);
+  }, [loadStatus, loadInstalled, checkUpdates]);
 
   useEffect(() => {
     if (!toast) return;
@@ -79,7 +85,13 @@ export function Widget() {
             {status && (
               <>
                 <Dot on={status.ai.on} label={status.ai.on ? status.ai.model : "keyword ranking"} title={status.ai.on ? `AI ranking with ${status.ai.model} via ${status.ai.host}` : `No AI step: ${status.ai.reason}`} />
-                <Dot on={status.githubSignedIn} label={status.githubSignedIn ? "GitHub" : "GitHub: signed out"} title={status.githubSignedIn ? "Signed in: code search on" : "Not signed in: code search off, lower limits. Run gh auth login"} />
+                <button onClick={() => setShowGitHub(true)} className="rounded px-1 py-0.5 hover:bg-zinc-200/60 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
+                  <Dot
+                    on={status.githubSignedIn}
+                    label={status.githubSignedIn ? "GitHub" : "Sign in to GitHub"}
+                    title={status.githubSignedIn ? "Signed in: code search on. Click to manage." : "Not signed in: code search off, lower limits. Click to sign in."}
+                  />
+                </button>
               </>
             )}
           </div>
@@ -108,6 +120,16 @@ export function Widget() {
           <UpdatesTab state={updates} onCheck={checkUpdates} onChanged={changed} />
         </div>
       </main>
+
+      {showGitHub && (
+        <GitHubSheet
+          onClose={() => setShowGitHub(false)}
+          onChanged={(message) => {
+            if (message) setToast(message);
+            loadStatus();
+          }}
+        />
+      )}
 
       {toast && (
         <div role="status" className="shrink-0 border-t border-zinc-200 bg-[var(--color-accent-soft)] px-3 py-2 text-xs dark:border-zinc-800">
