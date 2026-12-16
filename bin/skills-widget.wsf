@@ -2,7 +2,7 @@
 <!--
   Opens the Skills widget from a Windows shortcut without a console window (see `skills shortcut`).
   Runs `skills ui` hidden: it reuses a widget server that is already running, or starts one, then opens the app window.
-  Output goes to %TEMP%\skills-widget.log.
+  Output goes to %TEMP%\skills-widget.log (or skills-widget-2.log … when a running server still holds that one).
   Arguments: <node.exe> <bin\skills.js> <project dir>
 -->
 <job>
@@ -13,7 +13,20 @@ if (a.length < 3) {
   WScript.Quit(1);
 }
 var sh = new ActiveXObject("WScript.Shell");
-var log = sh.ExpandEnvironmentStrings("%TEMP%") + "\\skills-widget.log";
+var fso = new ActiveXObject("Scripting.FileSystemObject");
+// A server started from an earlier click keeps its log open, and cmd can't redirect into a file another
+// process holds: it would fail silently and nothing would open. So use the next free log name instead.
+function writable(p) {
+  try {
+    fso.OpenTextFile(p, 8, true).Close();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+var base = sh.ExpandEnvironmentStrings("%TEMP%") + "\\skills-widget";
+var log = base + ".log";
+for (var i = 2; i <= 9 && !writable(log); i++) log = base + "-" + i + ".log";
 function q(s) { return '"' + s + '"'; }
 var cmd = q(a.Item(0)) + " " + q(a.Item(1)) + " ui --project-dir " + q(a.Item(2)) + " > " + q(log) + " 2>&1";
 // cmd /c strips the outer quotes and keeps the inner ones. 0 = hidden window, false = don't wait.
