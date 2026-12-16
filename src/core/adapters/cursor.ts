@@ -34,6 +34,7 @@ export class CursorAdapter implements ToolAdapter {
       path.join(this.env.home, ".cursor"),
       path.join(this.env.projectDir, ".cursor"),
       ...(this.env.localAppData ? [path.join(this.env.localAppData, "Programs", "cursor")] : []),
+      ...(process.platform === "darwin" ? ["/Applications/Cursor.app", path.join(this.env.home, "Applications", "Cursor.app")] : []),
     ];
     for (const c of candidates) if (await isDir(c)) return true;
     return false;

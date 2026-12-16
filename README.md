@@ -38,6 +38,7 @@ Needs Node 20 or newer. There is no build step: `bin/skills.js` runs the TypeScr
 | `skills update <name>` / `--all` / `--check` | Update skills this tool installed (re-scanned first); `--check` only reports |
 | `skills uninstall <name> [--tool <id>] [--force]` | Move to `~/.skill-manager/trash/`. Only skills this tool installed, unless `--force` |
 | `skills ui [--port 4422] [--project-dir <dir>] [--no-open] [--rebuild]` | Open the widget in its own window (see below) |
+| `skills shortcut [--project-dir <dir>] [--remove]` | Add a one-click launcher for the widget: Start menu + desktop shortcut on Windows, `~/Applications/Skills.app` on macOS |
 
 Exit codes: `0` done, `1` error, `2` halted for your go-ahead, `3` a choice is needed (name collision, ambiguous target or tool).
 
@@ -108,7 +109,32 @@ Verified 2026-12-10 in real headless sessions (`claude -p`, then `--resume` for 
 skills ui                 # or: npm run ui
 ```
 
-Builds the app the first time (and whenever `ui/` or `src/core/` changed; about a minute), serves it on `http://127.0.0.1:4422`, and opens it with `msedge --app=…` in its own ~460px window. If Edge isn't found it tries Chrome, then your default browser. If the widget is already running, `skills ui` just opens another window. Ctrl+C in the terminal stops the server; closing the window doesn't.
+Builds the app the first time (and whenever `ui/` or `src/core/` changed; about a minute), serves it on `http://127.0.0.1:4422`, and opens it with `msedge --app=…` in its own ~460px window. If Edge isn't found it tries Chrome (then Chromium and Brave on macOS), then your default browser. If the widget is already running, `skills ui` just opens another window. Ctrl+C in the terminal stops the server; closing the window doesn't.
+
+**Launcher without a terminal.** `skills shortcut` adds one, pointed at the current folder as the project (or `--project-dir`). It builds the widget first, so the first click opens at once. Clicking it starts the server in the background if it isn't running, then opens the window. The server keeps running after the window closes.
+
+- **Windows**: `Skills` in the Start menu and on the desktop (runs `bin/skills-widget.wsf` through `wscript`, so no console window). Right-click → Pin to taskbar. Log: `%TEMP%\skills-widget.log`.
+- **macOS**: `~/Applications/Skills.app`, so it shows up in Spotlight and Launchpad. Drag it to the Dock to pin it. Its launcher is a shell script that runs `skills ui` with `nohup`. Log: `$TMPDIR/skills-widget.log`. The app records the path to `node`; if you upgrade or move Node, it says so when clicked; run `skills shortcut` again.
+
+`skills shortcut --remove` deletes the launcher. It only ever replaces or deletes a `Skills.app` that it made.
+
+### Menu bar app (macOS)
+
+A standalone Electron app in `desktop/`. It sits in the menu bar; click the icon and the widget drops down under it, and clicking anywhere else hides it. It brings its own Node and window, so the Mac needs neither Node nor Chrome. Build it on a Mac:
+
+```sh
+npm install
+npm run desktop:dist      # builds the widget, then dist/desktop/Skills-<version>-<arch>.dmg (and a .zip)
+```
+
+Open the `.dmg` and drag Skills to Applications. It isn't notarized: a copy you built yourself opens normally. A copy downloaded from elsewhere needs right-click → Open the first time.
+
+- **Right-click the icon** (or Ctrl-click) for: Open in Browser, the project folder (**Change Project Folder…**), Restart Server, Show Server Log, Open at Login, and Quit.
+- **Same server as the CLI.** It runs `skills ui --no-open` on port 4422, through Electron's Node. A widget server already running from a terminal is reused, unless you picked a different project folder in the app. Quitting stops the server only if the app started it.
+- **Project folder** defaults to your home folder and is saved in `~/Library/Application Support/Skills/settings.json`. Changing it restarts the server, which reads the folder when it starts.
+- **Environment.** Apps opened from Finder don't get your terminal's `PATH` or exported variables, so at launch the app asks your login shell (`$SHELL -ilc`) for `PATH`, `GH_TOKEN`, `GITHUB_TOKEN`, `DEEPSEEK_API_KEY`, `CODEX_HOME` and `SKILL_MANAGER_HOME`. They are passed only to the local server, as `skills ui` in a terminal would see them. That's how `gh` sign-in and the DeepSeek review work from the app.
+- **Log**: `~/Library/Logs/Skills/server.log`.
+- **From source** (any OS, for development): `npm run desktop`, or `npm run desktop -- --show` to open the panel at once. The menu bar icon is drawn by `npm run desktop:icons`.
 
 - **Find**: describe a skill; progress streams in while it searches; ranked cards show why each matches, stars, last update, the tools it fits, and an Install button. Skills you already have are listed separately with an "Installed" badge. Pick global or project install above the results.
 - **Install** opens a panel that walks fetching → scanning → summary → installed. A flagged scan halts there and shows every flagged item with **Proceed anyway** (approves exactly that downloaded copy) or **Cancel** (deletes it). Name collisions offer keep / replace / install as `<name>-2`; when more than one tool can use the skill, it asks which (the CLI and Claude Code skill default to Claude Code instead).

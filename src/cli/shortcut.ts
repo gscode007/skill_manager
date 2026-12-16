@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
+import { defaultMacAppsDir, removeMacApp, writeMacApp } from "./shortcut-mac.ts";
 import { ROOT } from "./ui.ts";
 
 export interface ShortcutOptions {
@@ -8,13 +9,26 @@ export interface ShortcutOptions {
 }
 
 /**
+ * macOS: write ~/Applications/Skills.app (see shortcut-mac.ts).
  * Windows: put a "Skills" shortcut in the Start menu and on the desktop. It runs bin/skills-widget.wsf through
  * wscript (no console window), which starts or reuses the local widget server and opens the widget window.
  * Windows doesn't let programs pin themselves, so the taskbar pin is one right-click by the user.
  * Returns the shortcut paths written (or removed).
  */
 export async function shortcut(o: ShortcutOptions): Promise<string[]> {
-  if (process.platform !== "win32") throw new Error("shortcuts are Windows-only; on other systems run `skills ui` (or install the page as an app from the browser)");
+  if (process.platform === "darwin") {
+    const appsDir = defaultMacAppsDir();
+    if (o.remove) return removeMacApp(appsDir);
+    const app = await writeMacApp({
+      appsDir,
+      node: process.execPath,
+      skillsJs: path.join(ROOT, "bin", "skills.js"),
+      projectDir: o.projectDir,
+      iconPng: path.join(ROOT, "ui", "public", "icon-512.png"),
+    });
+    return [app];
+  }
+  if (process.platform !== "win32") throw new Error("shortcuts are made on Windows and macOS only; on Linux run `skills ui` (or install the page as an app from the browser)");
 
   const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
   // A trailing backslash would escape the closing quote when node parses its arguments ("C:\" → C:").

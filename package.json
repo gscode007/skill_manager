@@ -1,5 +1,6 @@
 {
   "name": "skill-manager",
+  "productName": "Skills",
   "version": "0.1.0",
   "description": "Scout, inventory, and install AI agent skills across Claude Code, Codex, and Cursor",
   "scripts": {
@@ -7,7 +8,10 @@
     "ui": "tsx src/cli/index.ts ui",
     "ui:dev": "next dev ui -H 127.0.0.1 -p 4423",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc -p ui --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p ui --noEmit",
+    "desktop": "electron .",
+    "desktop:icons": "node desktop/scripts/tray-icons.mjs",
+    "desktop:dist": "next build ui && electron-builder --mac"
   },
   "author": "",
   "license": "MIT",
@@ -29,6 +33,8 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "vitest": "^3.2.7"
   },
   "bin": {
@@ -36,5 +42,43 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "main": "desktop/main.mjs",
+  "build": {
+    "appId": "local.skill-manager.desktop",
+    "productName": "Skills",
+    "directories": {
+      "output": "dist/desktop"
+    },
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "package.json",
+      "bin/**",
+      "src/**",
+      "desktop/**",
+      "!desktop/scripts/**",
+      "assets/**",
+      "ui/**",
+      "!ui/.next/cache/**",
+      "!ui/.next/dev/**",
+      "!ui/node_modules/**",
+      "!ui/tsconfig.tsbuildinfo"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "ui/public/icon-512.png",
+      "identity": "-",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "dmg": {
+      "title": "Skills"
+    }
   }
 }

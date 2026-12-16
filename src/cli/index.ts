@@ -278,7 +278,7 @@ program
 
 program
   .command("shortcut")
-  .description("Windows: add a Skills shortcut to the Start menu and desktop that opens the widget (right-click it to pin to the taskbar)")
+  .description("add a Skills launcher that opens the widget: Start menu + desktop shortcut on Windows, ~/Applications/Skills.app on macOS")
   .option("--project-dir <dir>", "project for project-scoped skills and project installs", process.cwd())
   .option("--remove", "delete the shortcuts instead")
   .action(async (opts: { projectDir: string; remove?: boolean }) => {
@@ -296,7 +296,9 @@ program
         ...paths.map((p) => `  ${p}`),
         `Project: ${projectDir}`,
         "",
-        "To pin it: open Start, find Skills, right-click it and choose Pin to taskbar (or Pin to Start).",
+        process.platform === "darwin"
+          ? "To pin it: open Skills from Spotlight or Launchpad, or drag it from ~/Applications to the Dock."
+          : "To pin it: open Start, find Skills, right-click it and choose Pin to taskbar (or Pin to Start).",
         "Clicking it starts the widget server in the background if it isn't running, then opens the widget.",
         "The server keeps running after you close the window, so the next click opens at once.",
         "",
@@ -335,7 +337,9 @@ function wrap(items: string[], width: number, indent: string): string[] {
   return lines;
 }
 
-program.parseAsync().catch((e: unknown) => {
+// from: "node" — the desktop app runs this through Electron's binary (ELECTRON_RUN_AS_NODE), where commander
+// would otherwise read argv the Electron way and take the script path for a command.
+program.parseAsync(process.argv, { from: "node" }).catch((e: unknown) => {
   process.stderr.write(`error: ${e instanceof Error ? e.message : String(e)}\n`);
   process.exit(1);
 });

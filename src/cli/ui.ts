@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, promises as fs } from "node:fs";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -84,6 +85,7 @@ async function probe(url: string): Promise<Probe> {
 
 /** True if the build on disk is newer than a server that started at startedAt. */
 async function builtAfter(startedAt: number): Promise<boolean> {
+  if (process.env.SKILLS_PREBUILT === "1") return false;
   if (!existsSync(BUILD_ID)) return true;
   return (await fs.stat(BUILD_ID)).mtimeMs > startedAt;
 }
@@ -109,8 +111,12 @@ async function waitUntilUp(url: string, ms: number, server: ChildProcess): Promi
   return false;
 }
 
-/** Rebuild when there's no build yet, or any UI or core source is newer than it. */
+/**
+ * Rebuild when there's no build yet, or any UI or core source is newer than it.
+ * Never inside the packaged desktop app (SKILLS_PREBUILT=1): it ships its build, and file times there say nothing.
+ */
 async function needsBuild(): Promise<boolean> {
+  if (process.env.SKILLS_PREBUILT === "1") return false;
   if (!existsSync(BUILD_ID)) return true;
   const built = (await fs.stat(BUILD_ID)).mtimeMs;
   const newest = Math.max(
@@ -171,7 +177,10 @@ function browserCandidates(): string[] {
     ];
   }
   if (process.platform === "darwin") {
-    return ["/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"];
+    // Chrome and Edge can also be installed per user, in ~/Applications.
+    const apps = ["/Applications", path.join(homedir(), "Applications")];
+    const bundles = ["Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "Google Chrome.app/Contents/MacOS/Google Chrome", "Chromium.app/Contents/MacOS/Chromium", "Brave Browser.app/Contents/MacOS/Brave Browser"];
+    return bundles.flatMap((b) => apps.map((a) => path.join(a, b)));
   }
   return ["/usr/bin/microsoft-edge", "/usr/bin/microsoft-edge-stable", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
 }
