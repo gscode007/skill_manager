@@ -8,6 +8,7 @@ import { find, rankLastSearch, rankNone, recordLastSearch, skillModeJson, type F
 import { setupClaudeSkill } from "../core/setup.ts";
 import { cancelPending, install, uninstall, update, type CollisionChoice, type ScanResult } from "../core/install.ts";
 import type { ToolId } from "../core/types.ts";
+import { runUi } from "./ui.ts";
 
 const program = new Command()
   .name("skills")
@@ -260,6 +261,18 @@ program
     if (opts.json) process.stdout.write(JSON.stringify(r, null, 2) + "\n");
     else process.stdout.write([r.message, ...(r.status === "needs-choice" ? r.choices.map((c) => `  ${c}`) : [])].join("\n") + "\n");
     process.exitCode = exitFor(r.status);
+  });
+
+program
+  .command("ui")
+  .description("open the Skills widget (Find, Installed, Updates) in its own window; serves on 127.0.0.1 only")
+  .option("--port <n>", "local port", (v) => Number.parseInt(v, 10), 4422)
+  .option("--project-dir <dir>", "project for project-scoped skills and project installs", process.cwd())
+  .option("--no-open", "start the server without opening a window")
+  .option("--rebuild", "rebuild the widget even if it looks current")
+  .action(async (opts: { port: number; projectDir: string; open: boolean; rebuild?: boolean }) => {
+    if (!Number.isInteger(opts.port) || opts.port < 1024 || opts.port > 65535) throw new Error("--port must be 1024–65535");
+    await runUi({ port: opts.port, projectDir: path.resolve(opts.projectDir), open: opts.open, rebuild: !!opts.rebuild, say: (m) => process.stdout.write(`${m}\n`) });
   });
 
 function formatScan(s: ScanResult): string[] {

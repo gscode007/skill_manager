@@ -1,0 +1,35 @@
+@import "tailwindcss" source("..");
+
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --color-accent: oklch(0.55 0.13 175);
+  --color-accent-soft: oklch(0.95 0.03 175);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-accent: oklch(0.72 0.12 175);
+    --color-accent-soft: oklch(0.3 0.05 175);
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* thin scrollbars: this is a narrow utility window */
+* {
+  scrollbar-width: thin;
+}

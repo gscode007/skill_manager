@@ -19,3 +19,8 @@ desktop.ini
 graphify-out/cache/
 node_modules/
 dist/
+
+# Next.js widget build output
+ui/.next/
+ui/next-env.d.ts
+*.tsbuildinfo

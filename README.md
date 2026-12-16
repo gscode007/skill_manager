@@ -2,7 +2,7 @@
 
 Scout, inventory, and install AI agent skills across Claude Code, Codex, and Cursor.
 
-Status: Phases 1–4 done (inventory, scout, install/update/uninstall with security scan, Claude Code skill). The widget comes next. See `BUILD_PROMPT.md`.
+Status: all five phases built (inventory, scout, install/update/uninstall with security scan, Claude Code skill, widget). See `BUILD_PROMPT.md`.
 
 ## Setup
 
@@ -37,6 +37,7 @@ Needs Node 20 or newer. There is no build step: `bin/skills.js` runs the TypeScr
 | `skills install … --on-collision keep\|replace\|rename` | What to do when a skill with that name exists |
 | `skills update <name>` / `--all` / `--check` | Update skills this tool installed (re-scanned first); `--check` only reports |
 | `skills uninstall <name> [--tool <id>] [--force]` | Move to `~/.skill-manager/trash/`. Only skills this tool installed, unless `--force` |
+| `skills ui [--port 4422] [--project-dir <dir>] [--no-open] [--rebuild]` | Open the widget in its own window (see below) |
 
 Exit codes: `0` done, `1` error, `2` halted for your go-ahead, `3` a choice is needed (name collision, ambiguous target or tool).
 
@@ -98,6 +99,25 @@ How it works:
 Verified 2026-12-10 in real headless sessions (`claude -p`, then `--resume` for the second turn):
 - "find me a skill that helps me write good pull request descriptions" returned 6 ranked results with why-lines.
 - "install 2" in the same session installed Claude's #2 (`write-pull_request`): clean scan, manifest entry, then removed again with `uninstall`.
+
+## The widget (`skills ui`)
+
+```sh
+skills ui                 # or: npm run ui
+```
+
+Builds the app the first time (and whenever `ui/` or `src/core/` changed; about a minute), serves it on `http://127.0.0.1:4422`, and opens it with `msedge --app=…` in its own ~460px window. If Edge isn't found it tries Chrome, then your default browser. If the widget is already running, `skills ui` just opens another window. Ctrl+C in the terminal stops the server; closing the window doesn't.
+
+- **Find**: describe a skill; progress streams in while it searches; ranked cards show why each matches, stars, last update, the tools it fits, and an Install button. Skills you already have are listed separately with an "Installed" badge. Pick global or project install above the results.
+- **Install** opens a panel that walks fetching → scanning → summary → installed. A flagged scan halts there and shows every flagged item with **Proceed anyway** (approves exactly that downloaded copy) or **Cancel** (deletes it). Name collisions offer keep / replace / install as `<name>-2`; when more than one tool can use the skill, it asks which (the CLI and Claude Code skill default to Claude Code instead).
+- **Installed**: everything across tools, grouped like `skills list`, with a filter. Skills this tool installed show Update, Uninstall and a source link; for skills you manage by hand, Uninstall appears on hover and asks first (it moves them to trash, like `--force`). Plugin and system skills are read-only.
+- **Updates**: checks every skill this tool installed against upstream when the widget opens; Update one, or Update all. Updates are re-scanned and halt the same way installs do.
+
+It's a Next.js (App Router) + React + Tailwind app in `ui/`. Its API routes (`ui/app/api/*`) call `src/core` directly, the same code the CLI uses. It can be installed as an app (PWA) from the browser's menu.
+
+**Local only.** The server listens on 127.0.0.1. Every API route also refuses a request whose `Host` isn't a loopback name (stops DNS rebinding), and every change needs the widget's `x-skills-ui` header plus, if the browser sends one, a same-origin `Origin` (stops other websites you have open from triggering installs). The widget installs GitHub skills only; local-path installs stay a CLI feature. The DeepSeek key is read on the server from the terminal that ran `skills ui` and never reaches the page.
+
+For UI work: `npm run ui:dev` (hot reload on port 4423).
 
 ## How `install` works
 
@@ -167,7 +187,8 @@ How each was confirmed:
 
 - **GitHub sign-in.** `find` uses the gh CLI's token (`gh auth token`, or `GH_TOKEN`/`GITHUB_TOKEN`) for direct REST calls, not a `gh` process per request: same auth, less overhead. Not signed in, it still works from curated lists and repo search, but GitHub allows no code search and only 60 API calls/hour. Run `gh auth login` for full results.
 - **No Claude API; DeepSeek optional.** The tool never calls the Claude API (dropped at your request). With `DEEPSEEK_API_KEY` set it uses DeepSeek instead (see "Optional AI step"); without it, ranking is keyword-based. The Claude Code skill always ranks `--raw` output inside your session and never uses DeepSeek.
-- **The DeepSeek path is tested with a mocked API only.** No key was available while building, so the real API has not been called.
+- **DeepSeek reachability.** Some networks block `api.deepseek.com` (the connection is reset, `ECONNRESET`) while DeepSeek's website still loads; `find` then falls back to keyword ranking and says why. A VPN or another network gets around it. The default model is `deepseek-flash` (`deepseek-chat` is still accepted as an alias but no longer listed).
+- **The widget's `next build` warns** that `path.resolve` in `src/core` makes Next trace the whole project. That only matters for deploying to a server; the widget runs locally, so it's ignored.
 - **Keyword ranking is lexical.** A skill that describes the task in different words can be missed, and a skill sharing two loose words can scrape past the bar. Example: `brand-identity` scored 6.1 for "website → design system". Skill mode (Claude ranks `--raw` output) judges meaning instead.
 - **The scan is pattern-based.** It can't prove a script safe, only show what it calls. Skills *about* security trip it: `skill-vetter` describes `curl | bash` and is flagged for it. A halt is a prompt to read, not a verdict.
 - **Quarantine and trash are never emptied automatically**, except halted copies after 7 days. Clear `~/.skill-manager/trash/` by hand when you're sure.
@@ -178,7 +199,8 @@ How each was confirmed:
 
 ```sh
 npm test            # vitest unit tests (synthetic home dir; never touches your real ~/.claude)
-npm run typecheck
+npm run typecheck   # CLI/core, then the widget (ui/tsconfig.json)
+npm run ui:dev      # widget with hot reload on 127.0.0.1:4423
 ```
 
-Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `ai.ts` (optional DeepSeek calls), `github.ts` (REST + raw client, rate limits), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash), `setup.ts` (writes the Claude Code skill from `skill/SKILL.md`). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command.
+Layout: `src/core/` holds all logic with no UI code: `adapters/` (one file per tool), `scout.ts` (find pipeline), `sources.ts` (curated lists, code/repo search), `rank.ts` (rubric, dedupe), `text.ts` (tokenizing), `ai.ts` (optional DeepSeek calls), `github.ts` (REST + raw client, rate limits), `state.ts` (config, cache, last-search, manifest, pending approvals), `download.ts` (pinned quarantine download), `scan.ts` (static security rules), `install.ts` (install/update/uninstall, approvals, trash), `setup.ts` (writes the Claude Code skill from `skill/SKILL.md`). Test fixtures, including a `curl | sh` skill, are in `test/fixtures/`. `src/cli/` is the `skills` command (`ui.ts` builds, serves and opens the widget). `ui/` is the Next.js widget: `app/api/` (routes over `src/core`), `lib/server.ts` (local-only guard, NDJSON progress streams), `components/` (tabs, install/update panels, scan view).

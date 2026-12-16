@@ -45,8 +45,8 @@ export interface InstallOptions extends Common {
   target?: string;
   scope?: Scope;
   tool?: ToolId;
-  /** The tool in use (skill mode: claude-code) when more than one could take the skill. */
-  preferTool?: ToolId;
+  /** The tool in use (skill mode: claude-code) when more than one could take the skill. null = ask (the widget). */
+  preferTool?: ToolId | null;
   /** Approve a halted (flagged) download the user has seen. Applies only to that exact quarantined copy. */
   yes?: boolean;
   onCollision?: CollisionChoice;
@@ -118,7 +118,7 @@ async function localSource(p: string): Promise<SkillSource> {
 // ---------------------------------------------------------------------------
 // tool choice
 
-export async function pickTool(adapters: ToolAdapter[], format: SkillFormat, want?: ToolId, prefer: ToolId = "claude-code"): Promise<ToolAdapter | { choice: string; choices: string[] }> {
+export async function pickTool(adapters: ToolAdapter[], format: SkillFormat, want?: ToolId, prefer: ToolId | null = "claude-code"): Promise<ToolAdapter | { choice: string; choices: string[] }> {
   const fits = adapters.filter((a) => a.accepts({ name: "", format, repo: "", pathInRepo: "", ref: "" }));
   if (want) {
     const a = fits.find((x) => x.id === want);
