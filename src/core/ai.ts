@@ -17,7 +17,7 @@ export interface AiSettings {
   model: string;
 }
 
-export const DEFAULT_AI: AiSettings = { enabled: true, baseUrl: "https://api.deepseek.com", model: "deepseek-chat" };
+export const DEFAULT_AI: AiSettings = { enabled: true, baseUrl: "https://api.deepseek.com", model: "deepseek-flash" };
 
 /** Where requests go, for the "what is sent where" notice. */
 export function aiHost(cfg: Config): string {

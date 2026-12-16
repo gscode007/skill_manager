@@ -139,7 +139,7 @@ Measured on this machine's 127 installed Claude Code skills: **9 would halt** (7
 | `maxResults` | 8 | Hard cap on results |
 | `minRelevance` | 6 | Relevance bar (0–10) |
 | `ai.enabled` | `true` | Use DeepSeek when `DEEPSEEK_API_KEY` is set |
-| `ai.baseUrl` / `ai.model` | `https://api.deepseek.com` / `deepseek-chat` | Any OpenAI-compatible endpoint and model |
+| `ai.baseUrl` / `ai.model` | `https://api.deepseek.com` / `deepseek-flash` | Any OpenAI-compatible endpoint and model |
 
 Set `SKILL_MANAGER_HOME` to move the state dir.
 
