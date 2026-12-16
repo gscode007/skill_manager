@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797412590.0919752,
-    "seen": 1797412637.8596098,
-    "ast_hash": "0fcc3c7b1c8d51ea115ae2fd551e9b75",
+    "mtime": 1797413400.84877,
+    "seen": 1797413417.958462,
+    "ast_hash": "3ef6844457e7cdb96e2d08ca7687055c",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "src/cli/index.ts": {
-    "mtime": 1797412263.801675,
-    "seen": 1797412637.8594735,
-    "ast_hash": "ba5e9954a397145e224254dc2cc3662c",
+    "mtime": 1797417134.2731414,
+    "seen": 1797417165.994859,
+    "ast_hash": "611e162d239839de2277ccee129902c0",
     "semantic_hash": ""
   },
   "src/core/adapters/claude-code.ts": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/core/install.ts": {
-    "mtime": 1797411891.4099147,
-    "seen": 1797412637.8595083,
-    "ast_hash": "dfde409d64a0288de66157b3094e4a9f",
+    "mtime": 1797413335.1348739,
+    "seen": 1797413417.9583979,
+    "ast_hash": "39601383d3ba9889aa5563e76ec366c8",
     "semantic_hash": ""
   },
   "src/core/scan.ts": {
@@ -222,21 +222,21 @@
     "semantic_hash": ""
   },
   "src/core/ai.ts": {
-    "mtime": 1797411370.3039074,
-    "seen": 1797411392.1250713,
-    "ast_hash": "7c550b3086cc06cf05e6a120d0c10a9f",
+    "mtime": 1797413323.684697,
+    "seen": 1797413417.95839,
+    "ast_hash": "69ae4108968ba52ea5e4f9ca4ffe0160",
     "semantic_hash": ""
   },
   "test/ai.test.ts": {
-    "mtime": 1797007818.4704995,
-    "seen": 1797007888.2240615,
-    "ast_hash": "f8af0373eb507a60406badeff13c0d7e",
+    "mtime": 1797413357.447971,
+    "seen": 1797413417.9584134,
+    "ast_hash": "89cddf60597758cdfebbfe77cc4e97ff",
     "semantic_hash": ""
   },
   "src/cli/ui.ts": {
-    "mtime": 1797412255.1828053,
-    "seen": 1797412637.8594773,
-    "ast_hash": "83b9d47e077b957c4b92f26ed33791a1",
+    "mtime": 1797417126.1814175,
+    "seen": 1797417165.994864,
+    "ast_hash": "38f463c752c22596d9a7398f005877f1",
     "semantic_hash": ""
   },
   "test/ui.test.ts": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "ui/components/ScanView.tsx": {
-    "mtime": 1797412090.9726233,
-    "seen": 1797412637.8595815,
-    "ast_hash": "33a483b8dae7cabdc83215890d0edafc",
+    "mtime": 1797413337.0333116,
+    "seen": 1797413417.9584424,
+    "ast_hash": "dea41b0a763d52b2f173cf695264e701",
     "semantic_hash": ""
   },
   "ui/components/Sheet.tsx": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "ui/components/Widget.tsx": {
-    "mtime": 1797412053.3072405,
-    "seen": 1797412637.859589,
-    "ast_hash": "dcbb53fecbcf3d4b2bb1bc45a19f2830",
+    "mtime": 1797413939.8991697,
+    "seen": 1797413969.3061185,
+    "ast_hash": "a4b1832365b62f1bff481447580d4cf0",
     "semantic_hash": ""
   },
   "ui/components/ui.tsx": {
@@ -360,9 +360,9 @@
     "semantic_hash": ""
   },
   "ui/lib/client.ts": {
-    "mtime": 1797412000.2987614,
-    "seen": 1797412637.859593,
-    "ast_hash": "fffa2be5fd5ccb9833e69f2961d099a2",
+    "mtime": 1797413915.19121,
+    "seen": 1797413969.30612,
+    "ast_hash": "da102223a1d51cfe199a0bc200167996",
     "semantic_hash": ""
   },
   "ui/lib/server.ts": {
@@ -417,6 +417,36 @@
     "mtime": 1797412009.0793233,
     "seen": 1797412637.859625,
     "ast_hash": "3e03be02e367ad08f13a0df221cbc532",
+    "semantic_hash": ""
+  },
+  "ui/app/api/github/route.ts": {
+    "mtime": 1797413875.7638178,
+    "seen": 1797413969.3061042,
+    "ast_hash": "c3f968aa5b539df52af219b1f84edf16",
+    "semantic_hash": ""
+  },
+  "ui/components/GitHubSheet.tsx": {
+    "mtime": 1797413931.9497604,
+    "seen": 1797413969.3061125,
+    "ast_hash": "c1fa989e596632602a099e1ab9579a0a",
+    "semantic_hash": ""
+  },
+  "ui/lib/ghLogin.ts": {
+    "mtime": 1797413874.990782,
+    "seen": 1797413969.3061209,
+    "ast_hash": "834c245e1d673df268710f47952060fd",
+    "semantic_hash": ""
+  },
+  "ui/AGENTS.md": {
+    "mtime": 1797413952.2676327,
+    "seen": 1797413969.3061306,
+    "ast_hash": "52c86b72e163b3f31eb1ecba5472250d",
+    "semantic_hash": ""
+  },
+  "src/cli/shortcut.ts": {
+    "mtime": 1797417126.7185614,
+    "seen": 1797417165.9948616,
+    "ast_hash": "d94d1c2f65a1845a324ae9352d5f29ac",
     "semantic_hash": ""
   }
 }

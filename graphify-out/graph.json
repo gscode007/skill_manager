@@ -4,6 +4,84 @@
   "graph": {},
   "nodes": [
     {
+      "id": "src_core_github_authrequirederror",
+      "label": "AuthRequiredError",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "authrequirederror",
+      "source_file": "src/core/github.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_core_github_ghrepo",
+      "label": "GhRepo",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "ghrepo",
+      "source_file": "src/core/github.ts",
+      "source_location": "L183"
+    },
+    {
+      "id": "src_core_github_github",
+      "label": "GitHub",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "github",
+      "source_file": "src/core/github.ts",
+      "source_location": "L45"
+    },
+    {
+      "id": "src_core_github_githuboptions",
+      "label": "GitHubOptions",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "githuboptions",
+      "source_file": "src/core/github.ts",
+      "source_location": "L33"
+    },
+    {
+      "id": "src_core_github_ratelimitederror",
+      "label": "RateLimitedError",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "ratelimitederror",
+      "source_file": "src/core/github.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_core_github_treeentry",
+      "label": "TreeEntry",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "treeentry",
+      "source_file": "src/core/github.ts",
+      "source_location": "L175"
+    },
+    {
       "id": "src_core_rank_relevanceresult",
       "label": "RelevanceResult",
       "_callable": true,
@@ -67,6 +145,32 @@
       "norm_label": "pointer",
       "source_file": "src/core/sources.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "src_core_state_cache",
+      "label": "Cache",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "cache",
+      "source_file": "src/core/state.ts",
+      "source_location": "L62"
+    },
+    {
+      "id": "src_core_state_curatedsource",
+      "label": "CuratedSource",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "curatedsource",
+      "source_file": "src/core/state.ts",
+      "source_location": "L9"
     },
     {
       "id": "src_core_text_queryterm",
@@ -199,6 +303,32 @@
       "source_location": "L175"
     },
     {
+      "id": "src_core_install_trashrecord",
+      "label": "TrashRecord",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "trashrecord",
+      "source_file": "src/core/install.ts",
+      "source_location": "L453"
+    },
+    {
+      "id": "src_core_install_uninstalloptions",
+      "label": "UninstallOptions",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "uninstalloptions",
+      "source_file": "src/core/install.ts",
+      "source_location": "L478"
+    },
+    {
       "id": "src_core_install_updateoptions",
       "label": "UpdateOptions",
       "_callable": true,
@@ -212,6 +342,84 @@
       "source_location": "L533"
     },
     {
+      "id": "src_core_state_lastsearch",
+      "label": "LastSearch",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "lastsearch",
+      "source_file": "src/core/state.ts",
+      "source_location": "L100"
+    },
+    {
+      "id": "src_core_state_lastsearchentry",
+      "label": "LastSearchEntry",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "lastsearchentry",
+      "source_file": "src/core/state.ts",
+      "source_location": "L87"
+    },
+    {
+      "id": "src_core_state_manifestentry",
+      "label": "ManifestEntry",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "manifestentry",
+      "source_file": "src/core/state.ts",
+      "source_location": "L122"
+    },
+    {
+      "id": "src_core_state_pendingapproval",
+      "label": "PendingApproval",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "pendingapproval",
+      "source_file": "src/core/state.ts",
+      "source_location": "L164"
+    },
+    {
+      "id": "src_core_types_skillformat",
+      "label": "SkillFormat",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "skillformat",
+      "source_file": "src/core/types.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_core_types_toolid",
+      "label": "ToolId",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "toolid",
+      "source_file": "src/core/types.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "ui_app_api_install_route_body",
       "label": "Body",
       "_callable": true,
@@ -223,6 +431,45 @@
       "norm_label": "body",
       "source_file": "ui/app/api/install/route.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "ui_lib_ghlogin_loginsnapshot",
+      "label": "loginSnapshot",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "loginsnapshot",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L30"
+    },
+    {
+      "id": "ui_lib_ghlogin_loginstate",
+      "label": "LoginState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "loginstate",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "ui_lib_ghlogin_session",
+      "label": "Session",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "session",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L18"
     },
     {
       "id": "ui_lib_server_streamevent",
@@ -251,6 +498,19 @@
       "source_location": "L55"
     },
     {
+      "id": "src_core_install_scanresult",
+      "label": "ScanResult",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "client.ts",
+      "file_type": "code",
+      "norm_label": "scanresult",
+      "source_file": "src/core/install.ts",
+      "source_location": "L28"
+    },
+    {
       "id": "src_core_install_uninstalloutcome",
       "label": "UninstallOutcome",
       "_callable": true,
@@ -275,6 +535,19 @@
       "norm_label": "updateoutcome",
       "source_file": "src/core/install.ts",
       "source_location": "L541"
+    },
+    {
+      "id": "src_core_scan_scanreport",
+      "label": "ScanReport",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "client.ts",
+      "file_type": "code",
+      "norm_label": "scanreport",
+      "source_file": "src/core/scan.ts",
+      "source_location": "L26"
     },
     {
       "id": "ui_components_installedtab_group",
@@ -339,7 +612,7 @@
       "file_type": "code",
       "norm_label": "tab",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L9"
+      "source_location": "L10"
     },
     {
       "id": "ui_components_widget_updatesstate",
@@ -352,7 +625,20 @@
       "file_type": "code",
       "norm_label": "updatesstate",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L11"
+      "source_location": "L12"
+    },
+    {
+      "id": "ui_lib_client_githubstate",
+      "label": "GitHubState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "client.ts",
+      "file_type": "code",
+      "norm_label": "githubstate",
+      "source_file": "ui/lib/client.ts",
+      "source_location": "L12"
     },
     {
       "id": "ui_lib_client_installeddata",
@@ -365,7 +651,7 @@
       "file_type": "code",
       "norm_label": "installeddata",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L28"
+      "source_location": "L35"
     },
     {
       "id": "ui_lib_client_installedrow",
@@ -378,7 +664,7 @@
       "file_type": "code",
       "norm_label": "installedrow",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L12"
+      "source_location": "L19"
     },
     {
       "id": "ui_lib_client_status",
@@ -392,6 +678,32 @@
       "norm_label": "status",
       "source_file": "ui/lib/client.ts",
       "source_location": "L6"
+    },
+    {
+      "id": "src_cli_shortcut_shortcutoptions",
+      "label": "ShortcutOptions",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "shortcutoptions",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_cli_ui_probe",
+      "label": "Probe",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "probe",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L71"
     },
     {
       "id": "src_cli_ui_uioptions",
@@ -439,7 +751,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "aijudgement",
       "source_file": "src/core/ai.ts",
@@ -452,7 +764,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "aireview",
       "source_file": "src/core/ai.ts",
@@ -465,7 +777,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "aisettings",
       "source_file": "src/core/ai.ts",
@@ -478,7 +790,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "expansion",
       "source_file": "src/core/ai.ts",
@@ -491,7 +803,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "findoptions",
       "source_file": "src/core/scout.ts",
@@ -504,102 +816,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "config",
       "source_file": "src/core/state.ts",
       "source_location": "L17"
-    },
-    {
-      "id": "src_core_state_curatedsource",
-      "label": "CuratedSource",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "curatedsource",
-      "source_file": "src/core/state.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_core_state_lastsearch",
-      "label": "LastSearch",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "lastsearch",
-      "source_file": "src/core/state.ts",
-      "source_location": "L100"
-    },
-    {
-      "id": "src_core_state_lastsearchentry",
-      "label": "LastSearchEntry",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "lastsearchentry",
-      "source_file": "src/core/state.ts",
-      "source_location": "L87"
-    },
-    {
-      "id": "src_core_state_manifestentry",
-      "label": "ManifestEntry",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "manifestentry",
-      "source_file": "src/core/state.ts",
-      "source_location": "L122"
-    },
-    {
-      "id": "src_core_state_pendingapproval",
-      "label": "PendingApproval",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "pendingapproval",
-      "source_file": "src/core/state.ts",
-      "source_location": "L164"
-    },
-    {
-      "id": "src_core_types_skillformat",
-      "label": "SkillFormat",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "skillformat",
-      "source_file": "src/core/types.ts",
-      "source_location": "L10"
-    },
-    {
-      "id": "src_core_install_scanresult",
-      "label": "ScanResult",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "scan.ts",
-      "file_type": "code",
-      "norm_label": "scanresult",
-      "source_file": "src/core/install.ts",
-      "source_location": "L28"
     },
     {
       "id": "src_core_scan_finding",
@@ -626,19 +847,6 @@
       "norm_label": "rule",
       "source_file": "src/core/scan.ts",
       "source_location": "L47"
-    },
-    {
-      "id": "src_core_scan_scanreport",
-      "label": "ScanReport",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "scan.ts",
-      "file_type": "code",
-      "norm_label": "scanreport",
-      "source_file": "src/core/scan.ts",
-      "source_location": "L26"
     },
     {
       "id": "src_core_scan_scriptinfo",
@@ -743,32 +951,6 @@
       "norm_label": "skillmeta",
       "source_file": "src/core/fsutil.ts",
       "source_location": "L47"
-    },
-    {
-      "id": "src_core_install_trashrecord",
-      "label": "TrashRecord",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "types.ts",
-      "file_type": "code",
-      "norm_label": "trashrecord",
-      "source_file": "src/core/install.ts",
-      "source_location": "L453"
-    },
-    {
-      "id": "src_core_install_uninstalloptions",
-      "label": "UninstallOptions",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "types.ts",
-      "file_type": "code",
-      "norm_label": "uninstalloptions",
-      "source_file": "src/core/install.ts",
-      "source_location": "L478"
     },
     {
       "id": "src_core_inventory_inventory",
@@ -901,144 +1083,64 @@
       "source_location": "L82"
     },
     {
-      "id": "src_core_types_toolid",
-      "label": "ToolId",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "types.ts",
-      "file_type": "code",
-      "norm_label": "toolid",
-      "source_file": "src/core/types.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_core_github_authrequirederror",
-      "label": "AuthRequiredError",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "authrequirederror",
-      "source_file": "src/core/github.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_core_github_ghrepo",
-      "label": "GhRepo",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "ghrepo",
-      "source_file": "src/core/github.ts",
-      "source_location": "L183"
-    },
-    {
-      "id": "src_core_github_github",
-      "label": "GitHub",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "github",
-      "source_file": "src/core/github.ts",
-      "source_location": "L45"
-    },
-    {
-      "id": "src_core_github_githuboptions",
-      "label": "GitHubOptions",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "githuboptions",
-      "source_file": "src/core/github.ts",
-      "source_location": "L33"
-    },
-    {
-      "id": "src_core_github_ratelimitederror",
-      "label": "RateLimitedError",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "ratelimitederror",
-      "source_file": "src/core/github.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "src_core_github_treeentry",
-      "label": "TreeEntry",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "treeentry",
-      "source_file": "src/core/github.ts",
-      "source_location": "L175"
-    },
-    {
-      "id": "src_core_state_cache",
-      "label": "Cache",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "cache",
-      "source_file": "src/core/state.ts",
-      "source_location": "L62"
-    },
-    {
-      "id": "src_core_ai_expandquery",
-      "label": "expandQuery()",
+      "id": "src_core_github_github_api",
+      "label": ".api()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "scout.ts",
       "file_type": "code",
-      "norm_label": "expandquery()",
-      "source_file": "src/core/ai.ts",
-      "source_location": "L80"
+      "norm_label": ".api()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L66"
     },
     {
-      "id": "src_core_ai_jsoncall",
-      "label": "jsonCall()",
+      "id": "src_core_github_github_constructor",
+      "label": ".constructor()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "scout.ts",
       "file_type": "code",
-      "norm_label": "jsoncall()",
-      "source_file": "src/core/ai.ts",
-      "source_location": "L35"
+      "norm_label": ".constructor()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L54"
     },
     {
-      "id": "src_core_ai_rankwithai",
-      "label": "rankWithAi()",
+      "id": "src_core_github_github_contents",
+      "label": ".contents()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "scout.ts",
       "file_type": "code",
-      "norm_label": "rankwithai()",
-      "source_file": "src/core/ai.ts",
-      "source_location": "L102"
+      "norm_label": ".contents()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L151"
+    },
+    {
+      "id": "src_core_github_github_raw",
+      "label": ".raw()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": ".raw()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L106"
+    },
+    {
+      "id": "src_core_github_github_rawbytes",
+      "label": ".rawBytes()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": ".rawbytes()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L157"
     },
     {
       "id": "src_core_github_github_repometa",
@@ -1053,6 +1155,18 @@
       "source_location": "L126"
     },
     {
+      "id": "src_core_github_github_tree",
+      "label": ".tree()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": ".tree()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L166"
+    },
+    {
       "id": "src_core_github_pmap",
       "label": "pMap()",
       "_callable": true,
@@ -1063,6 +1177,42 @@
       "norm_label": "pmap()",
       "source_file": "src/core/github.ts",
       "source_location": "L219"
+    },
+    {
+      "id": "src_core_github_ratelimitederror_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_core_github_ratelimitwait",
+      "label": "rateLimitWait()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "ratelimitwait()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L207"
+    },
+    {
+      "id": "src_core_github_sleep",
+      "label": "sleep()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "sleep()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L16"
     },
     {
       "id": "src_core_github_torepometa",
@@ -1305,30 +1455,6 @@
       "source_location": "L276"
     },
     {
-      "id": "src_core_scout_ranknone",
-      "label": "rankNone()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "scout.ts",
-      "file_type": "code",
-      "norm_label": "ranknone()",
-      "source_file": "src/core/scout.ts",
-      "source_location": "L294"
-    },
-    {
-      "id": "src_core_scout_recordlastsearch",
-      "label": "recordLastSearch()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "scout.ts",
-      "file_type": "code",
-      "norm_label": "recordlastsearch()",
-      "source_file": "src/core/scout.ts",
-      "source_location": "L251"
-    },
-    {
       "id": "src_core_scout_skillmodejson",
       "label": "skillModeJson()",
       "_callable": true,
@@ -1401,18 +1527,6 @@
       "source_location": "L70"
     },
     {
-      "id": "src_core_sources_githuburl",
-      "label": "githubUrl()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "scout.ts",
-      "file_type": "code",
-      "norm_label": "githuburl()",
-      "source_file": "src/core/sources.ts",
-      "source_location": "L132"
-    },
-    {
       "id": "src_core_sources_parseawesomelist",
       "label": "parseAwesomeList()",
       "_callable": true,
@@ -1473,40 +1587,64 @@
       "source_location": "L128"
     },
     {
-      "id": "src_core_state_lastsearchfile",
-      "label": "lastSearchFile()",
+      "id": "src_core_state_cache_constructor",
+      "label": ".constructor()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "scout.ts",
       "file_type": "code",
-      "norm_label": "lastsearchfile()",
+      "norm_label": ".constructor()",
       "source_file": "src/core/state.ts",
-      "source_location": "L111"
+      "source_location": "L63"
     },
     {
-      "id": "src_core_state_loadlastsearch",
-      "label": "loadLastSearch()",
+      "id": "src_core_state_cache_file",
+      "label": ".file()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "scout.ts",
       "file_type": "code",
-      "norm_label": "loadlastsearch()",
+      "norm_label": ".file()",
       "source_file": "src/core/state.ts",
-      "source_location": "L117"
+      "source_location": "L72"
     },
     {
-      "id": "src_core_state_savelastsearch",
-      "label": "saveLastSearch()",
+      "id": "src_core_state_cache_for",
+      "label": ".for()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "scout.ts",
       "file_type": "code",
-      "norm_label": "savelastsearch()",
+      "norm_label": ".for()",
       "source_file": "src/core/state.ts",
-      "source_location": "L113"
+      "source_location": "L68"
+    },
+    {
+      "id": "src_core_state_cache_get",
+      "label": ".get()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": ".get()",
+      "source_file": "src/core/state.ts",
+      "source_location": "L76"
+    },
+    {
+      "id": "src_core_state_cache_set",
+      "label": ".set()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": ".set()",
+      "source_file": "src/core/state.ts",
+      "source_location": "L82"
     },
     {
       "id": "src_core_text_isweak",
@@ -1593,6 +1731,30 @@
       "source_location": "L55"
     },
     {
+      "id": "test_ai_test_fakegithub",
+      "label": "fakeGitHub()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "fakegithub()",
+      "source_file": "test/ai.test.ts",
+      "source_location": "L41"
+    },
+    {
+      "id": "test_ai_test_stubai",
+      "label": "stubAi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "stubai()",
+      "source_file": "test/ai.test.ts",
+      "source_location": "L30"
+    },
+    {
       "id": "test_scout_test_cand",
       "label": "cand()",
       "_callable": true,
@@ -1629,30 +1791,6 @@
       "source_location": "L199"
     },
     {
-      "id": "test_skillmode_test_cand",
-      "label": "cand()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "scout.ts",
-      "file_type": "code",
-      "norm_label": "cand()",
-      "source_file": "test/skillmode.test.ts",
-      "source_location": "L19"
-    },
-    {
-      "id": "test_skillmode_test_rawresult",
-      "label": "rawResult()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "scout.ts",
-      "file_type": "code",
-      "norm_label": "rawresult()",
-      "source_file": "test/skillmode.test.ts",
-      "source_location": "L40"
-    },
-    {
       "id": "src_core_adapters_index_createadapters",
       "label": "createAdapters()",
       "_callable": true,
@@ -1663,6 +1801,18 @@
       "norm_label": "createadapters()",
       "source_file": "src/core/adapters/index.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "src_core_ai_aiavailable",
+      "label": "aiAvailable()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "aiavailable()",
+      "source_file": "src/core/ai.ts",
+      "source_location": "L31"
     },
     {
       "id": "src_core_download_budget_add",
@@ -1737,16 +1887,16 @@
       "source_location": "L88"
     },
     {
-      "id": "src_core_download_finish",
-      "label": "finish()",
+      "id": "src_core_download_fromgithub",
+      "label": "fromGitHub()",
       "_callable": true,
       "_origin": "ast",
       "community": 10,
       "community_name": "install.ts",
       "file_type": "code",
-      "norm_label": "finish()",
+      "norm_label": "fromgithub()",
       "source_file": "src/core/download.ts",
-      "source_location": "L107"
+      "source_location": "L154"
     },
     {
       "id": "src_core_download_fromlocal",
@@ -1809,6 +1959,18 @@
       "source_location": "L36"
     },
     {
+      "id": "src_core_download_walkcontents",
+      "label": "walkContents()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "walkcontents()",
+      "source_file": "src/core/download.ts",
+      "source_location": "L187"
+    },
+    {
       "id": "src_core_download_writefile",
       "label": "writeFile()",
       "_callable": true,
@@ -1831,6 +1993,42 @@
       "norm_label": "exists()",
       "source_file": "src/core/fsutil.ts",
       "source_location": "L6"
+    },
+    {
+      "id": "src_core_fsutil_readjson",
+      "label": "readJson()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "readjson()",
+      "source_file": "src/core/fsutil.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "src_core_github_github_commit",
+      "label": ".commit()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": ".commit()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L132"
+    },
+    {
+      "id": "src_core_github_github_treeentries",
+      "label": ".treeEntries()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": ".treeentries()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L142"
     },
     {
       "id": "src_core_install_cancelpending",
@@ -2193,6 +2391,30 @@
       "source_location": "L15"
     },
     {
+      "id": "src_core_scout_ranknone",
+      "label": "rankNone()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "ranknone()",
+      "source_file": "src/core/scout.ts",
+      "source_location": "L294"
+    },
+    {
+      "id": "src_core_state_lastsearchfile",
+      "label": "lastSearchFile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "lastsearchfile()",
+      "source_file": "src/core/state.ts",
+      "source_location": "L111"
+    },
+    {
       "id": "src_core_state_loadconfig",
       "label": "loadConfig()",
       "_callable": true,
@@ -2203,6 +2425,18 @@
       "norm_label": "loadconfig()",
       "source_file": "src/core/state.ts",
       "source_location": "L43"
+    },
+    {
+      "id": "src_core_state_loadlastsearch",
+      "label": "loadLastSearch()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "loadlastsearch()",
+      "source_file": "src/core/state.ts",
+      "source_location": "L117"
     },
     {
       "id": "src_core_state_loadmanifest",
@@ -2253,6 +2487,18 @@
       "source_location": "L171"
     },
     {
+      "id": "src_core_state_savelastsearch",
+      "label": "saveLastSearch()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "savelastsearch()",
+      "source_file": "src/core/state.ts",
+      "source_location": "L113"
+    },
+    {
       "id": "src_core_state_savemanifest",
       "label": "saveManifest()",
       "_callable": true,
@@ -2287,18 +2533,6 @@
       "norm_label": "writejson()",
       "source_file": "src/core/state.ts",
       "source_location": "L54"
-    },
-    {
-      "id": "src_core_types_tooladapter_listinstalled",
-      "label": ".listInstalled()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "install.ts",
-      "file_type": "code",
-      "norm_label": ".listinstalled()",
-      "source_file": "src/core/types.ts",
-      "source_location": "L86"
     },
     {
       "id": "test_install_test_fixturecopy",
@@ -2337,6 +2571,42 @@
       "source_location": "L33"
     },
     {
+      "id": "test_ui_test_req",
+      "label": "req()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "req()",
+      "source_file": "test/ui.test.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_core_ai_aihost",
+      "label": "aiHost()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "aihost()",
+      "source_file": "src/core/ai.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "src_core_github_ghtoken",
+      "label": "ghToken()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "ghtoken()",
+      "source_file": "src/core/github.ts",
+      "source_location": "L22"
+    },
+    {
       "id": "src_core_paths_defaultenv",
       "label": "defaultEnv()",
       "_callable": true,
@@ -2349,16 +2619,40 @@
       "source_location": "L5"
     },
     {
-      "id": "test_ui_test_req",
-      "label": "req()",
+      "id": "src_core_paths_tildify",
+      "label": "tildify()",
       "_callable": true,
       "_origin": "ast",
       "community": 13,
       "community_name": "server.ts",
       "file_type": "code",
-      "norm_label": "req()",
-      "source_file": "test/ui.test.ts",
-      "source_location": "L6"
+      "norm_label": "tildify()",
+      "source_file": "src/core/paths.ts",
+      "source_location": "L20"
+    },
+    {
+      "id": "src_core_scout_recordlastsearch",
+      "label": "recordLastSearch()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "recordlastsearch()",
+      "source_file": "src/core/scout.ts",
+      "source_location": "L251"
+    },
+    {
+      "id": "src_core_sources_githuburl",
+      "label": "githubUrl()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "githuburl()",
+      "source_file": "src/core/sources.ts",
+      "source_location": "L132"
     },
     {
       "id": "ui_app_api_cancel_route_post",
@@ -2383,6 +2677,54 @@
       "norm_label": "post()",
       "source_file": "ui/app/api/find/route.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "ui_app_api_github_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "ui_app_api_github_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L30"
+    },
+    {
+      "id": "ui_app_api_github_route_state",
+      "label": "state()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "state()",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L12"
+    },
+    {
+      "id": "ui_app_api_github_route_tokensource",
+      "label": "tokenSource()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "tokensource()",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L8"
     },
     {
       "id": "ui_app_api_install_route_post",
@@ -2421,6 +2763,30 @@
       "source_location": "L10"
     },
     {
+      "id": "ui_app_api_shutdown_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "ui_app_api_status_route_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "ui/app/api/status/route.ts",
+      "source_location": "L9"
+    },
+    {
       "id": "ui_app_api_uninstall_route_post",
       "label": "POST()",
       "_callable": true,
@@ -2443,6 +2809,66 @@
       "norm_label": "post()",
       "source_file": "ui/app/api/update/route.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "ui_lib_ghlogin_cancellogin",
+      "label": "cancelLogin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "cancellogin()",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L98"
+    },
+    {
+      "id": "ui_lib_ghlogin_githubuser",
+      "label": "githubUser()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "githubuser()",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L121"
+    },
+    {
+      "id": "ui_lib_ghlogin_lastline",
+      "label": "lastLine()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "lastline()",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L134"
+    },
+    {
+      "id": "ui_lib_ghlogin_logout",
+      "label": "logout()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "logout()",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L110"
+    },
+    {
+      "id": "ui_lib_ghlogin_startlogin",
+      "label": "startLogin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "startlogin()",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L36"
     },
     {
       "id": "ui_lib_server_errortext",
@@ -2551,6 +2977,18 @@
       "norm_label": "findtab()",
       "source_file": "ui/components/FindTab.tsx",
       "source_location": "L9"
+    },
+    {
+      "id": "ui_components_githubsheet_githubsheet",
+      "label": "GitHubSheet()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "client.ts",
+      "file_type": "code",
+      "norm_label": "githubsheet()",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L12"
     },
     {
       "id": "ui_components_installedtab_groupsof",
@@ -2742,7 +3180,7 @@
       "file_type": "code",
       "norm_label": "dot()",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L121"
+      "source_location": "L143"
     },
     {
       "id": "ui_components_widget_tabbutton",
@@ -2754,7 +3192,7 @@
       "file_type": "code",
       "norm_label": "tabbutton()",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L130"
+      "source_location": "L152"
     },
     {
       "id": "ui_components_widget_widget",
@@ -2766,7 +3204,7 @@
       "file_type": "code",
       "norm_label": "widget()",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L19"
+      "source_location": "L20"
     },
     {
       "id": "ui_lib_client_ago",
@@ -2778,7 +3216,7 @@
       "file_type": "code",
       "norm_label": "ago()",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L86"
+      "source_location": "L93"
     },
     {
       "id": "ui_lib_client_getjson",
@@ -2790,7 +3228,7 @@
       "file_type": "code",
       "norm_label": "getjson()",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L35"
+      "source_location": "L42"
     },
     {
       "id": "ui_lib_client_postjson",
@@ -2802,7 +3240,7 @@
       "file_type": "code",
       "norm_label": "postjson()",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L42"
+      "source_location": "L49"
     },
     {
       "id": "ui_lib_client_poststream",
@@ -2814,7 +3252,7 @@
       "file_type": "code",
       "norm_label": "poststream()",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L50"
+      "source_location": "L57"
     },
     {
       "id": "src_cli_index_exitfor",
@@ -2826,7 +3264,7 @@
       "file_type": "code",
       "norm_label": "exitfor()",
       "source_file": "src/cli/index.ts",
-      "source_location": "L170"
+      "source_location": "L171"
     },
     {
       "id": "src_cli_index_formatfind",
@@ -2838,7 +3276,7 @@
       "file_type": "code",
       "norm_label": "formatfind()",
       "source_file": "src/cli/index.ts",
-      "source_location": "L108"
+      "source_location": "L109"
     },
     {
       "id": "src_cli_index_formatscan",
@@ -2850,7 +3288,7 @@
       "file_type": "code",
       "norm_label": "formatscan()",
       "source_file": "src/cli/index.ts",
-      "source_location": "L278"
+      "source_location": "L307"
     },
     {
       "id": "src_cli_index_onlydefined",
@@ -2862,7 +3300,7 @@
       "file_type": "code",
       "norm_label": "onlydefined()",
       "source_file": "src/cli/index.ts",
-      "source_location": "L167"
+      "source_location": "L168"
     },
     {
       "id": "src_cli_index_progressto",
@@ -2874,7 +3312,7 @@
       "file_type": "code",
       "norm_label": "progressto()",
       "source_file": "src/cli/index.ts",
-      "source_location": "L166"
+      "source_location": "L167"
     },
     {
       "id": "src_cli_index_wrap",
@@ -2886,7 +3324,31 @@
       "file_type": "code",
       "norm_label": "wrap()",
       "source_file": "src/cli/index.ts",
-      "source_location": "L295"
+      "source_location": "L324"
+    },
+    {
+      "id": "src_cli_shortcut_q",
+      "label": "q()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "q()",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L62"
+    },
+    {
+      "id": "src_cli_shortcut_shortcut",
+      "label": "shortcut()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "shortcut()",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L16"
     },
     {
       "id": "src_cli_ui_browsercandidates",
@@ -2898,7 +3360,7 @@
       "file_type": "code",
       "norm_label": "browsercandidates()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L133"
+      "source_location": "L165"
     },
     {
       "id": "src_cli_ui_buildnext",
@@ -2910,7 +3372,31 @@
       "file_type": "code",
       "norm_label": "buildnext()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L115"
+      "source_location": "L147"
+    },
+    {
+      "id": "src_cli_ui_builtafter",
+      "label": "builtAfter()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "builtafter()",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L86"
+    },
+    {
+      "id": "src_cli_ui_ensurebuilt",
+      "label": "ensureBuilt()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "ensurebuilt()",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L62"
     },
     {
       "id": "src_cli_ui_needsbuild",
@@ -2922,7 +3408,7 @@
       "file_type": "code",
       "norm_label": "needsbuild()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L81"
+      "source_location": "L113"
     },
     {
       "id": "src_cli_ui_newestmtime",
@@ -2934,7 +3420,7 @@
       "file_type": "code",
       "norm_label": "newestmtime()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L92"
+      "source_location": "L124"
     },
     {
       "id": "src_cli_ui_nextbin",
@@ -2946,7 +3432,7 @@
       "file_type": "code",
       "norm_label": "nextbin()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L103"
+      "source_location": "L135"
     },
     {
       "id": "src_cli_ui_openappwindow",
@@ -2958,19 +3444,7 @@
       "file_type": "code",
       "norm_label": "openappwindow()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L147"
-    },
-    {
-      "id": "src_cli_ui_probe",
-      "label": "probe()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "cli/index.ts",
-      "file_type": "code",
-      "norm_label": "probe()",
-      "source_file": "src/cli/ui.ts",
-      "source_location": "L59"
+      "source_location": "L179"
     },
     {
       "id": "src_cli_ui_runui",
@@ -2994,7 +3468,19 @@
       "file_type": "code",
       "norm_label": "startnext()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L107"
+      "source_location": "L139"
+    },
+    {
+      "id": "src_cli_ui_stopserver",
+      "label": "stopServer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "stopserver()",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L92"
     },
     {
       "id": "src_cli_ui_waituntilup",
@@ -3006,55 +3492,7 @@
       "file_type": "code",
       "norm_label": "waituntilup()",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L70"
-    },
-    {
-      "id": "src_core_paths_tildify",
-      "label": "tildify()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "cli/index.ts",
-      "file_type": "code",
-      "norm_label": "tildify()",
-      "source_file": "src/core/paths.ts",
-      "source_location": "L20"
-    },
-    {
-      "id": "src_core_setup_renderskill",
-      "label": "renderSkill()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "cli/index.ts",
-      "file_type": "code",
-      "norm_label": "renderskill()",
-      "source_file": "src/core/setup.ts",
-      "source_location": "L15"
-    },
-    {
-      "id": "src_core_setup_setupclaudeskill",
-      "label": "setupClaudeSkill()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "cli/index.ts",
-      "file_type": "code",
-      "norm_label": "setupclaudeskill()",
-      "source_file": "src/core/setup.ts",
-      "source_location": "L23"
-    },
-    {
-      "id": "src_core_setup_skillscommand",
-      "label": "skillsCommand()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "cli/index.ts",
-      "file_type": "code",
-      "norm_label": "skillscommand()",
-      "source_file": "src/core/setup.ts",
-      "source_location": "L11"
+      "source_location": "L102"
     },
     {
       "id": "ui_app_layout_rootlayout",
@@ -3081,28 +3519,40 @@
       "source_location": "L3"
     },
     {
-      "id": "src_core_ai_aiavailable",
-      "label": "aiAvailable()",
+      "id": "src_core_ai_expandquery",
+      "label": "expandQuery()",
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
-      "norm_label": "aiavailable()",
+      "norm_label": "expandquery()",
       "source_file": "src/core/ai.ts",
-      "source_location": "L31"
+      "source_location": "L80"
     },
     {
-      "id": "src_core_ai_aihost",
-      "label": "aiHost()",
+      "id": "src_core_ai_jsoncall",
+      "label": "jsonCall()",
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
-      "norm_label": "aihost()",
+      "norm_label": "jsoncall()",
       "source_file": "src/core/ai.ts",
-      "source_location": "L23"
+      "source_location": "L35"
+    },
+    {
+      "id": "src_core_ai_rankwithai",
+      "label": "rankWithAi()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "ai.ts",
+      "file_type": "code",
+      "norm_label": "rankwithai()",
+      "source_file": "src/core/ai.ts",
+      "source_location": "L102"
     },
     {
       "id": "src_core_ai_securityreview",
@@ -3110,7 +3560,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "securityreview()",
       "source_file": "src/core/ai.ts",
@@ -3122,7 +3572,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "splitconcerns()",
       "source_file": "src/core/ai.ts",
@@ -3134,59 +3584,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "strings()",
       "source_file": "src/core/ai.ts",
       "source_location": "L71"
-    },
-    {
-      "id": "src_core_github_ghtoken",
-      "label": "ghToken()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "ghtoken()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L22"
-    },
-    {
-      "id": "test_ai_test_fakegithub",
-      "label": "fakeGitHub()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "fakegithub()",
-      "source_file": "test/ai.test.ts",
-      "source_location": "L41"
-    },
-    {
-      "id": "test_ai_test_stubai",
-      "label": "stubAi()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "stubai()",
-      "source_file": "test/ai.test.ts",
-      "source_location": "L30"
-    },
-    {
-      "id": "ui_app_api_status_route_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "ui/app/api/status/route.ts",
-      "source_location": "L9"
     },
     {
       "id": "src_core_scan_dependencyitems",
@@ -3609,6 +4011,18 @@
       "source_location": "L9"
     },
     {
+      "id": "src_core_download_finish",
+      "label": "finish()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": "finish()",
+      "source_file": "src/core/download.ts",
+      "source_location": "L107"
+    },
+    {
       "id": "src_core_frontmatter_parsefrontmatter",
       "label": "parseFrontmatter()",
       "_callable": true,
@@ -3667,18 +4081,6 @@
       "norm_label": "linktargetof()",
       "source_file": "src/core/fsutil.ts",
       "source_location": "L71"
-    },
-    {
-      "id": "src_core_fsutil_readjson",
-      "label": "readJson()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "types.ts",
-      "file_type": "code",
-      "norm_label": "readjson()",
-      "source_file": "src/core/fsutil.ts",
-      "source_location": "L23"
     },
     {
       "id": "src_core_fsutil_readskilldir",
@@ -3741,6 +4143,42 @@
       "source_location": "L30"
     },
     {
+      "id": "src_core_setup_renderskill",
+      "label": "renderSkill()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": "renderskill()",
+      "source_file": "src/core/setup.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "src_core_setup_setupclaudeskill",
+      "label": "setupClaudeSkill()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": "setupclaudeskill()",
+      "source_file": "src/core/setup.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "src_core_setup_skillscommand",
+      "label": "skillsCommand()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": "skillscommand()",
+      "source_file": "src/core/setup.ts",
+      "source_location": "L11"
+    },
+    {
       "id": "src_core_types_tooladapter_accepts",
       "label": ".accepts()",
       "_callable": true,
@@ -3775,6 +4213,18 @@
       "norm_label": ".installdir()",
       "source_file": "src/core/types.ts",
       "source_location": "L87"
+    },
+    {
+      "id": "src_core_types_tooladapter_listinstalled",
+      "label": ".listInstalled()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": ".listinstalled()",
+      "source_file": "src/core/types.ts",
+      "source_location": "L86"
     },
     {
       "id": "src_core_types_tooladapter_notes",
@@ -3825,220 +4275,28 @@
       "source_location": "L13"
     },
     {
-      "id": "src_core_download_fromgithub",
-      "label": "fromGitHub()",
+      "id": "test_skillmode_test_cand",
+      "label": "cand()",
       "_callable": true,
       "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
+      "community": 6,
+      "community_name": "types.ts",
       "file_type": "code",
-      "norm_label": "fromgithub()",
-      "source_file": "src/core/download.ts",
-      "source_location": "L154"
+      "norm_label": "cand()",
+      "source_file": "test/skillmode.test.ts",
+      "source_location": "L19"
     },
     {
-      "id": "src_core_download_walkcontents",
-      "label": "walkContents()",
+      "id": "test_skillmode_test_rawresult",
+      "label": "rawResult()",
       "_callable": true,
       "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
+      "community": 6,
+      "community_name": "types.ts",
       "file_type": "code",
-      "norm_label": "walkcontents()",
-      "source_file": "src/core/download.ts",
-      "source_location": "L187"
-    },
-    {
-      "id": "src_core_github_github_api",
-      "label": ".api()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".api()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L66"
-    },
-    {
-      "id": "src_core_github_github_commit",
-      "label": ".commit()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".commit()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L132"
-    },
-    {
-      "id": "src_core_github_github_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L54"
-    },
-    {
-      "id": "src_core_github_github_contents",
-      "label": ".contents()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".contents()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L151"
-    },
-    {
-      "id": "src_core_github_github_raw",
-      "label": ".raw()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".raw()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L106"
-    },
-    {
-      "id": "src_core_github_github_rawbytes",
-      "label": ".rawBytes()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".rawbytes()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L157"
-    },
-    {
-      "id": "src_core_github_github_tree",
-      "label": ".tree()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".tree()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L166"
-    },
-    {
-      "id": "src_core_github_github_treeentries",
-      "label": ".treeEntries()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".treeentries()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L142"
-    },
-    {
-      "id": "src_core_github_ratelimitederror_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "src_core_github_ratelimitwait",
-      "label": "rateLimitWait()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "ratelimitwait()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L207"
-    },
-    {
-      "id": "src_core_github_sleep",
-      "label": "sleep()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "sleep()",
-      "source_file": "src/core/github.ts",
-      "source_location": "L16"
-    },
-    {
-      "id": "src_core_state_cache_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "src/core/state.ts",
-      "source_location": "L63"
-    },
-    {
-      "id": "src_core_state_cache_file",
-      "label": ".file()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".file()",
-      "source_file": "src/core/state.ts",
-      "source_location": "L72"
-    },
-    {
-      "id": "src_core_state_cache_for",
-      "label": ".for()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".for()",
-      "source_file": "src/core/state.ts",
-      "source_location": "L68"
-    },
-    {
-      "id": "src_core_state_cache_get",
-      "label": ".get()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".get()",
-      "source_file": "src/core/state.ts",
-      "source_location": "L76"
-    },
-    {
-      "id": "src_core_state_cache_set",
-      "label": ".set()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": ".set()",
-      "source_file": "src/core/state.ts",
-      "source_location": "L82"
+      "norm_label": "rawresult()",
+      "source_file": "test/skillmode.test.ts",
+      "source_location": "L40"
     },
     {
       "id": "claude",
@@ -4074,6 +4332,17 @@
       "node_kind": "heading",
       "norm_label": "skill_manager",
       "source_file": "CLAUDE.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_core_github",
+      "label": "github.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "github.ts",
+      "source_file": "src/core/github.ts",
       "source_location": "L1"
     },
     {
@@ -4165,6 +4434,28 @@
       "source_location": "L14"
     },
     {
+      "id": "test_ai_test",
+      "label": "ai.test.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "ai.test.ts",
+      "source_file": "test/ai.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "test_ai_test_fixtures",
+      "label": "FIXTURES",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scout.ts",
+      "file_type": "code",
+      "norm_label": "fixtures",
+      "source_file": "test/ai.test.ts",
+      "source_location": "L12"
+    },
+    {
       "id": "test_scout_test",
       "label": "scout.test.ts",
       "_origin": "ast",
@@ -4173,17 +4464,6 @@
       "file_type": "code",
       "norm_label": "scout.test.ts",
       "source_file": "test/scout.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "test_skillmode_test",
-      "label": "skillmode.test.ts",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "scout.ts",
-      "file_type": "code",
-      "norm_label": "skillmode.test.ts",
-      "source_file": "test/skillmode.test.ts",
       "source_location": "L1"
     },
     {
@@ -4220,6 +4500,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_core_state",
+      "label": "state.ts",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "state.ts",
+      "source_file": "src/core/state.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_core_state_default_config",
+      "label": "DEFAULT_CONFIG",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "default_config",
+      "source_file": "src/core/state.ts",
+      "source_location": "L28"
+    },
+    {
       "id": "test_install_test",
       "label": "install.test.ts",
       "_origin": "ast",
@@ -4253,6 +4555,28 @@
       "source_location": "L15"
     },
     {
+      "id": "test_ui_test",
+      "label": "ui.test.ts",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "code",
+      "norm_label": "ui.test.ts",
+      "source_file": "test/ui.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_vitest",
+      "label": "vitest",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "install.ts",
+      "file_type": "concept",
+      "norm_label": "vitest",
+      "source_file": "package.json",
+      "source_location": "L30"
+    },
+    {
       "id": "readme_optional_ai_step_deepseek",
       "label": "Optional AI step (DeepSeek)",
       "_origin": "ast",
@@ -4263,18 +4587,6 @@
       "norm_label": "optional ai step (deepseek)",
       "source_file": "README.md",
       "source_location": "L46"
-    },
-    {
-      "id": "readme_using_it_from_claude_code_phase_4",
-      "label": "Using it from Claude Code (Phase 4)",
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "install.ts",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "using it from claude code (phase 4)",
-      "source_file": "README.md",
-      "source_location": "L82"
     },
     {
       "id": "test_fixtures_curl_pipe_skill_scripts_setup",
@@ -4346,17 +4658,6 @@
       "source_location": "L11"
     },
     {
-      "id": "test_ui_test",
-      "label": "ui.test.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "server.ts",
-      "file_type": "code",
-      "norm_label": "ui.test.ts",
-      "source_file": "test/ui.test.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "ui_app_api_cancel_route",
       "label": "cancel/route.ts",
       "_origin": "ast",
@@ -4398,6 +4699,28 @@
       "file_type": "code",
       "norm_label": "dynamic",
       "source_file": "ui/app/api/find/route.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "ui_app_api_github_route",
+      "label": "github/route.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "github/route.ts",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ui_app_api_github_route_dynamic",
+      "label": "dynamic",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "dynamic",
+      "source_file": "ui/app/api/github/route.ts",
       "source_location": "L5"
     },
     {
@@ -4456,6 +4779,50 @@
       "source_location": "L8"
     },
     {
+      "id": "ui_app_api_shutdown_route",
+      "label": "shutdown/route.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "shutdown/route.ts",
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ui_app_api_shutdown_route_dynamic",
+      "label": "dynamic",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "dynamic",
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "ui_app_api_status_route",
+      "label": "status/route.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "status/route.ts",
+      "source_file": "ui/app/api/status/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ui_app_api_status_route_dynamic",
+      "label": "dynamic",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "dynamic",
+      "source_file": "ui/app/api/status/route.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "ui_app_api_uninstall_route",
       "label": "uninstall/route.ts",
       "_origin": "ast",
@@ -4498,6 +4865,28 @@
       "norm_label": "dynamic",
       "source_file": "ui/app/api/update/route.ts",
       "source_location": "L5"
+    },
+    {
+      "id": "ui_lib_ghlogin",
+      "label": "ghLogin.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "ghlogin.ts",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ui_lib_ghlogin_g",
+      "label": "g",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "server.ts",
+      "file_type": "code",
+      "norm_label": "g",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L27"
     },
     {
       "id": "ui_lib_server",
@@ -4552,6 +4941,17 @@
       "file_type": "code",
       "norm_label": "findtab.tsx",
       "source_file": "ui/components/FindTab.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "ui_components_githubsheet",
+      "label": "GitHubSheet.tsx",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "client.ts",
+      "file_type": "code",
+      "norm_label": "githubsheet.tsx",
+      "source_file": "ui/components/GitHubSheet.tsx",
       "source_location": "L1"
     },
     {
@@ -4673,7 +5073,7 @@
       "file_type": "code",
       "norm_label": "headers",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L33"
+      "source_location": "L40"
     },
     {
       "id": "ui_lib_client_tool_label",
@@ -4684,7 +5084,7 @@
       "file_type": "code",
       "norm_label": "tool_label",
       "source_file": "ui/lib/client.ts",
-      "source_location": "L84"
+      "source_location": "L91"
     },
     {
       "id": "ref_react",
@@ -4937,7 +5337,18 @@
       "file_type": "code",
       "norm_label": "program",
       "source_file": "src/cli/index.ts",
-      "source_location": "L13"
+      "source_location": "L14"
+    },
+    {
+      "id": "src_cli_shortcut",
+      "label": "shortcut.ts",
+      "_origin": "ast",
+      "community": 17,
+      "community_name": "cli/index.ts",
+      "file_type": "code",
+      "norm_label": "shortcut.ts",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L1"
     },
     {
       "id": "src_cli_ui",
@@ -4982,28 +5393,6 @@
       "norm_label": "ui_dir",
       "source_file": "src/cli/ui.ts",
       "source_location": "L8"
-    },
-    {
-      "id": "src_core_setup",
-      "label": "setup.ts",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "cli/index.ts",
-      "file_type": "code",
-      "norm_label": "setup.ts",
-      "source_file": "src/core/setup.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_core_setup_repo",
-      "label": "REPO",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "cli/index.ts",
-      "file_type": "code",
-      "norm_label": "repo",
-      "source_file": "src/core/setup.ts",
-      "source_location": "L7"
     },
     {
       "id": "package",
@@ -5417,7 +5806,7 @@
       "label": "ai.ts",
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "ai.ts",
       "source_file": "src/core/ai.ts",
@@ -5428,7 +5817,7 @@
       "label": "AI_KEY_ENV",
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "ai_key_env",
       "source_file": "src/core/ai.ts",
@@ -5439,7 +5828,7 @@
       "label": "DEFAULT_AI",
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "default_ai",
       "source_file": "src/core/ai.ts",
@@ -5450,88 +5839,11 @@
       "label": "SECURITY_CATEGORIES",
       "_origin": "ast",
       "community": 22,
-      "community_name": "state.ts",
+      "community_name": "ai.ts",
       "file_type": "code",
       "norm_label": "security_categories",
       "source_file": "src/core/ai.ts",
       "source_location": "L139"
-    },
-    {
-      "id": "src_core_state",
-      "label": "state.ts",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "state.ts",
-      "source_file": "src/core/state.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_core_state_default_config",
-      "label": "DEFAULT_CONFIG",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "default_config",
-      "source_file": "src/core/state.ts",
-      "source_location": "L28"
-    },
-    {
-      "id": "test_ai_test",
-      "label": "ai.test.ts",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "ai.test.ts",
-      "source_file": "test/ai.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "test_ai_test_fixtures",
-      "label": "FIXTURES",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "fixtures",
-      "source_file": "test/ai.test.ts",
-      "source_location": "L12"
-    },
-    {
-      "id": "ui_app_api_status_route",
-      "label": "status/route.ts",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "status/route.ts",
-      "source_file": "ui/app/api/status/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "ui_app_api_status_route_dynamic",
-      "label": "dynamic",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "code",
-      "norm_label": "dynamic",
-      "source_file": "ui/app/api/status/route.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "ref_vitest",
-      "label": "vitest",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "state.ts",
-      "file_type": "concept",
-      "norm_label": "vitest",
-      "source_file": "package.json",
-      "source_location": "L30"
     },
     {
       "id": "package_scripts",
@@ -5991,6 +6303,18 @@
       "source_location": "L168"
     },
     {
+      "id": "readme_using_it_from_claude_code_phase_4",
+      "label": "Using it from Claude Code (Phase 4)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "skill-manager",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "using it from claude code (phase 4)",
+      "source_file": "README.md",
+      "source_location": "L82"
+    },
+    {
       "id": "skill_skill_find_find_me_a_skill_that",
       "label": "Find: \"find me a skill that \u2026\"",
       "_origin": "ast",
@@ -6178,6 +6502,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_core_setup",
+      "label": "setup.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": "setup.ts",
+      "source_file": "src/core/setup.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_core_setup_repo",
+      "label": "REPO",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": "repo",
+      "source_file": "src/core/setup.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "src_core_types",
       "label": "types.ts",
       "_origin": "ast",
@@ -6197,6 +6543,17 @@
       "file_type": "code",
       "norm_label": "core.test.ts",
       "source_file": "test/core.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "test_skillmode_test",
+      "label": "skillmode.test.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "types.ts",
+      "file_type": "code",
+      "norm_label": "skillmode.test.ts",
+      "source_file": "test/skillmode.test.ts",
       "source_location": "L1"
     },
     {
@@ -6463,15 +6820,40 @@
       "source_location": "L87"
     },
     {
-      "id": "src_core_github",
-      "label": "github.ts",
+      "id": "ui_agents",
+      "label": "AGENTS.md",
       "_origin": "ast",
       "community": 9,
-      "community_name": "github.ts",
-      "file_type": "code",
-      "norm_label": "github.ts",
-      "source_file": "src/core/github.ts",
+      "community_name": "AGENTS.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "agents.md",
+      "source_file": "ui/AGENTS.md",
       "source_location": "L1"
+    },
+    {
+      "id": "ui_agents_next_js_upgrade_reminders",
+      "label": "Next.js upgrade reminders",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AGENTS.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "next.js upgrade reminders",
+      "source_file": "ui/AGENTS.md",
+      "source_location": "L13"
+    },
+    {
+      "id": "ui_agents_this_is_not_the_next_js_you_know",
+      "label": "This is NOT the Next.js you know",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "AGENTS.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "this is not the next.js you know",
+      "source_file": "ui/AGENTS.md",
+      "source_location": "L3"
     },
     {
       "id": "ref_node_crypto",
@@ -6486,50 +6868,26 @@
       "type": "external"
     },
     {
+      "id": "ref_node_url",
+      "label": "ref_node_url",
+      "_origin": "semantic",
+      "community": 10,
+      "community_name": "install.ts",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ref_node_url",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "src_core_install_finding",
       "label": "src_core_install_finding",
       "_origin": "semantic",
-      "community": 15,
-      "community_name": "client.ts",
+      "community": 14,
+      "community_name": "src_core_install_finding",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_core_install_finding",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "ui_lib_client_findresult",
-      "label": "ui_lib_client_findresult",
-      "_origin": "semantic",
-      "community": 15,
-      "community_name": "client.ts",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ui_lib_client_findresult",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "ui_lib_client_installoutcome",
-      "label": "ui_lib_client_installoutcome",
-      "_origin": "semantic",
-      "community": 15,
-      "community_name": "client.ts",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ui_lib_client_installoutcome",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "ui_lib_client_scoredcandidate",
-      "label": "ui_lib_client_scoredcandidate",
-      "_origin": "semantic",
-      "community": 15,
-      "community_name": "client.ts",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ui_lib_client_scoredcandidate",
       "source_file": "",
       "type": "external"
     },
@@ -6558,14 +6916,26 @@
       "type": "external"
     },
     {
-      "id": "ref_node_url",
-      "label": "ref_node_url",
+      "id": "ui_lib_client_findresult",
+      "label": "ui_lib_client_findresult",
       "_origin": "semantic",
-      "community": 17,
-      "community_name": "cli/index.ts",
+      "community": 18,
+      "community_name": "ui_lib_client_findresult",
       "external": true,
       "file_type": "concept",
-      "norm_label": "ref_node_url",
+      "norm_label": "ui_lib_client_findresult",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ui_lib_client_installoutcome",
+      "label": "ui_lib_client_installoutcome",
+      "_origin": "semantic",
+      "community": 19,
+      "community_name": "ui_lib_client_installoutcome",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ui_lib_client_installoutcome",
       "source_file": "",
       "type": "external"
     },
@@ -6578,6 +6948,30 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "ui_app_globals",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ui_lib_client_scanresult",
+      "label": "ui_lib_client_scanresult",
+      "_origin": "semantic",
+      "community": 23,
+      "community_name": "ui_lib_client_scanresult",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ui_lib_client_scanresult",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ui_lib_client_scoredcandidate",
+      "label": "ui_lib_client_scoredcandidate",
+      "_origin": "semantic",
+      "community": 31,
+      "community_name": "ui_lib_client_scoredcandidate",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ui_lib_client_scoredcandidate",
       "source_file": "",
       "type": "external"
     },
@@ -6616,20 +7010,21 @@
       "norm_label": "ref_node_path",
       "source_file": "",
       "type": "external"
-    },
-    {
-      "id": "ui_lib_client_scanresult",
-      "label": "ui_lib_client_scanresult",
-      "community": 15,
-      "community_name": "client.ts",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ui_lib_client_scanresult",
-      "source_file": "",
-      "type": "external"
     }
   ],
   "links": [
+    {
+      "source": "src_cli_shortcut_shortcut",
+      "target": "src_cli_shortcut_q",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L26",
+      "weight": 1.0
+    },
     {
       "source": "src_cli_ui_buildnext",
       "target": "src_cli_ui_nextbin",
@@ -6639,7 +7034,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L117",
+      "source_location": "L149",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui_ensurebuilt",
+      "target": "src_cli_ui_needsbuild",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L63",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui_ensurebuilt",
+      "target": "src_cli_ui_buildnext",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L65",
       "weight": 1.0
     },
     {
@@ -6651,7 +7070,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L85",
+      "source_location": "L117",
       "weight": 1.0
     },
     {
@@ -6663,7 +7082,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L97",
+      "source_location": "L129",
       "weight": 1.0
     },
     {
@@ -6675,24 +7094,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L148",
+      "source_location": "L180",
       "weight": 1.0
     },
     {
       "source": "src_cli_ui_runui",
-      "target": "src_cli_ui_probe",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/cli/ui.ts",
-      "source_location": "L23",
-      "weight": 1.0
-    },
-    {
-      "source": "src_cli_ui_runui",
-      "target": "src_cli_ui_openappwindow",
+      "target": "src_cli_ui_builtafter",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6711,19 +7118,43 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L31",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
       "source": "src_cli_ui_runui",
-      "target": "src_cli_ui_buildnext",
+      "target": "src_cli_ui_openappwindow",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L33",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui_runui",
+      "target": "src_cli_ui_stopserver",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui_runui",
+      "target": "src_cli_ui_ensurebuilt",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -6735,7 +7166,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L37",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -6747,7 +7178,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L47",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -6759,19 +7190,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/ui.ts",
-      "source_location": "L108",
-      "weight": 1.0
-    },
-    {
-      "source": "src_cli_ui_waituntilup",
-      "target": "src_cli_ui_probe",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/cli/ui.ts",
-      "source_location": "L74",
+      "source_location": "L140",
       "weight": 1.0
     },
     {
@@ -7713,6 +8132,18 @@
     {
       "source": "src_core_install_defaultgithub",
       "target": "src_core_github_github",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/core/install.ts",
+      "source_location": "L661",
+      "weight": 1.0
+    },
+    {
+      "source": "src_core_install_defaultgithub",
+      "target": "src_core_state_cache_for",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -10027,6 +10458,162 @@
       "weight": 1.0
     },
     {
+      "source": "ui_app_api_github_route_get",
+      "target": "ui_lib_server_guard",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_get",
+      "target": "ui_app_api_github_route_state",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_post",
+      "target": "ui_lib_server_guard",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_post",
+      "target": "ui_lib_ghlogin_startlogin",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_post",
+      "target": "ui_lib_ghlogin_cancellogin",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_post",
+      "target": "ui_app_api_github_route_tokensource",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_post",
+      "target": "ui_lib_ghlogin_logout",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_post",
+      "target": "ui_app_api_github_route_state",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_post",
+      "target": "ui_lib_server_errortext",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_state",
+      "target": "src_core_github_ghtoken",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_state",
+      "target": "ui_lib_ghlogin_githubuser",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_state",
+      "target": "ui_app_api_github_route_tokensource",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route_state",
+      "target": "ui_lib_ghlogin_loginsnapshot",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
       "source": "ui_app_api_install_route_post",
       "target": "ui_lib_server_guard",
       "relation": "calls",
@@ -10159,6 +10746,18 @@
       "weight": 1.0
     },
     {
+      "source": "ui_app_api_shutdown_route_post",
+      "target": "ui_lib_server_guard",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
       "source": "ui_app_api_status_route_get",
       "target": "ui_lib_server_guard",
       "relation": "calls",
@@ -10215,7 +10814,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/app/api/status/route.ts",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -10227,7 +10826,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/app/api/status/route.ts",
-      "source_location": "L18",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -10239,7 +10838,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/app/api/status/route.ts",
-      "source_location": "L19",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -10480,6 +11079,66 @@
       "context": "call",
       "source_file": "ui/components/FindTab.tsx",
       "source_location": "L84",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet_githubsheet",
+      "target": "ui_components_ui_button",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L101",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet_githubsheet",
+      "target": "ui_components_ui_errorbox",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L117",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet_githubsheet",
+      "target": "ui_components_sheet_sheet",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L80",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet_githubsheet",
+      "target": "ui_components_ui_spinner",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L84",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet_githubsheet",
+      "target": "ui_components_ui_badge",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -10856,6 +11515,18 @@
     },
     {
       "source": "ui_components_widget_widget",
+      "target": "ui_components_widget_tabbutton",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/components/Widget.tsx",
+      "source_location": "L100",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_widget_widget",
       "target": "ui_components_findtab_findtab",
       "relation": "calls",
       "_origin": "ast",
@@ -10863,7 +11534,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L102",
+      "source_location": "L114",
       "weight": 1.0
     },
     {
@@ -10875,7 +11546,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L105",
+      "source_location": "L117",
       "weight": 1.0
     },
     {
@@ -10887,7 +11558,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L108",
+      "source_location": "L120",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_widget_widget",
+      "target": "ui_components_githubsheet_githubsheet",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/components/Widget.tsx",
+      "source_location": "L125",
       "weight": 1.0
     },
     {
@@ -10899,7 +11582,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L57",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -10911,19 +11594,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L81",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
-      "source": "ui_components_widget_widget",
-      "target": "ui_components_widget_tabbutton",
+      "source": "ui_lib_ghlogin_logout",
+      "target": "ui_lib_ghlogin_lastline",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
-      "source_file": "ui/components/Widget.tsx",
-      "source_location": "L88",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L114",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin_startlogin",
+      "target": "ui_lib_ghlogin_lastline",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L77",
       "weight": 1.0
     },
     {
@@ -10959,7 +11654,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/index.ts",
-      "source_location": "L108",
+      "source_location": "L109",
       "weight": 1.0
     },
     {
@@ -10971,7 +11666,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/index.ts",
-      "source_location": "L166",
+      "source_location": "L167",
       "weight": 1.0
     },
     {
@@ -10983,7 +11678,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/index.ts",
-      "source_location": "L167",
+      "source_location": "L168",
       "weight": 1.0
     },
     {
@@ -10995,7 +11690,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/index.ts",
-      "source_location": "L170",
+      "source_location": "L171",
       "weight": 1.0
     },
     {
@@ -11007,7 +11702,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/index.ts",
-      "source_location": "L278",
+      "source_location": "L307",
       "weight": 1.0
     },
     {
@@ -11019,7 +11714,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/cli/index.ts",
-      "source_location": "L295",
+      "source_location": "L324",
       "weight": 1.0
     },
     {
@@ -11526,7 +12221,7 @@
       "confidence_score": 1.0,
       "context": "field",
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -11771,7 +12466,7 @@
     },
     {
       "source": "src_cli_index",
-      "target": "src_cli_ui_runui",
+      "target": "src_cli_shortcut_shortcut",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11779,6 +12474,30 @@
       "context": "import",
       "source_file": "src/cli/index.ts",
       "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_index",
+      "target": "src_cli_ui_ensurebuilt",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/cli/index.ts",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_index",
+      "target": "src_cli_ui_runui",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/cli/index.ts",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -12007,6 +12726,18 @@
       "context": "import",
       "source_file": "src/cli/index.ts",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_shortcut",
+      "target": "src_cli_ui_root",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -15022,6 +15753,114 @@
       "weight": 1.0
     },
     {
+      "source": "ui_app_api_github_route",
+      "target": "src_core_github_ghtoken",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_ghlogin_cancellogin",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_ghlogin_githubuser",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_ghlogin_loginsnapshot",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_ghlogin_logout",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_ghlogin_startlogin",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_server_errortext",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_server_guard",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_server_readbody",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
       "source": "ui_app_api_install_route",
       "target": "src_core_adapters_index_tool_ids",
       "relation": "imports",
@@ -15187,6 +16026,18 @@
       "context": "import",
       "source_file": "ui/app/api/installed/route.ts",
       "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_shutdown_route",
+      "target": "ui_lib_server_guard",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L1",
       "weight": 1.0
     },
     {
@@ -15479,31 +16330,7 @@
     },
     {
       "source": "ui_components_findtab",
-      "target": "ui_lib_client_findresult",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "ui/components/FindTab.tsx",
-      "source_location": "L4",
-      "weight": 1.0
-    },
-    {
-      "source": "ui_components_findtab",
       "target": "ui_lib_client_poststream",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "ui/components/FindTab.tsx",
-      "source_location": "L4",
-      "weight": 1.0
-    },
-    {
-      "source": "ui_components_findtab",
-      "target": "ui_lib_client_scoredcandidate",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15619,6 +16446,102 @@
       "context": "import",
       "source_file": "ui/components/FindTab.tsx",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_lib_client_getjson",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_lib_client_githubstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_lib_client_postjson",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_sheet_sheet",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_ui_badge",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_ui_button",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_ui_errorbox",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_ui_spinner",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -15743,7 +16666,7 @@
     },
     {
       "source": "ui_components_installpanel",
-      "target": "ui_lib_client_installoutcome",
+      "target": "src_core_install_installoutcome",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15887,7 +16810,7 @@
     },
     {
       "source": "ui_components_scanview",
-      "target": "ui_lib_client_scanresult",
+      "target": "src_core_install_scanresult",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -16199,7 +17122,7 @@
     },
     {
       "source": "ui_components_widget",
-      "target": "ui_components_installedtab_installedtab",
+      "target": "ui_components_githubsheet_githubsheet",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -16211,7 +17134,7 @@
     },
     {
       "source": "ui_components_widget",
-      "target": "ui_components_updatestab_updatestab",
+      "target": "ui_components_installedtab_installedtab",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -16219,6 +17142,18 @@
       "context": "import",
       "source_file": "ui/components/Widget.tsx",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_widget",
+      "target": "ui_components_updatestab_updatestab",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/Widget.tsx",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -16272,7 +17207,7 @@
     },
     {
       "source": "src_cli_index",
-      "target": "src_cli_ui",
+      "target": "src_cli_shortcut",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -16280,6 +17215,18 @@
       "context": "import",
       "source_file": "src/cli/index.ts",
       "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_index",
+      "target": "src_cli_ui",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/cli/index.ts",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -16376,6 +17323,42 @@
       "context": "import",
       "source_file": "src/cli/index.ts",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_shortcut",
+      "target": "ref_node_child_process",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_shortcut",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_shortcut",
+      "target": "src_cli_ui",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -18277,6 +19260,42 @@
       "weight": 1.0
     },
     {
+      "source": "ui_app_api_github_route",
+      "target": "src_core_github",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_ghlogin",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_lib_server",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
       "source": "ui_app_api_install_route",
       "target": "src_core_adapters_index",
       "relation": "imports_from",
@@ -18395,6 +19414,18 @@
       "context": "import",
       "source_file": "ui/app/api/installed/route.ts",
       "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_shutdown_route",
+      "target": "ui_lib_server",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L1",
       "weight": 1.0
     },
     {
@@ -18663,6 +19694,54 @@
       "context": "import",
       "source_file": "ui/components/FindTab.tsx",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_lib_client",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_sheet",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_ui",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -18982,7 +20061,7 @@
     },
     {
       "source": "ui_components_widget",
-      "target": "ui_components_installedtab",
+      "target": "ui_components_githubsheet",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -18990,6 +20069,30 @@
       "context": "import",
       "source_file": "ui/components/Widget.tsx",
       "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_widget",
+      "target": "ui_components_installedtab",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/components/Widget.tsx",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ref_node_child_process",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L1",
       "weight": 1.0
     },
     {
@@ -19177,19 +20280,6 @@
     },
     {
       "source": "ui_lib_client",
-      "target": "src_core_install_finding",
-      "relation": "re_exports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "re-export",
-      "source_file": "ui/lib/client.ts",
-      "source_location": "L3",
-      "type_only": true,
-      "weight": 1.0
-    },
-    {
-      "source": "ui_lib_client",
       "target": "src_core_install_installoutcome",
       "relation": "re_exports",
       "_origin": "ast",
@@ -19230,6 +20320,19 @@
     {
       "source": "ui_lib_client",
       "target": "src_core_install_updateoutcome",
+      "relation": "re_exports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "source_file": "ui/lib/client.ts",
+      "source_location": "L3",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_client",
+      "target": "src_core_scan_finding",
       "relation": "re_exports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -19348,6 +20451,18 @@
       "context": "type",
       "source_file": "src/core/types.ts",
       "source_location": "L56",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin_session",
+      "target": "ui_lib_ghlogin_loginsnapshot",
+      "relation": "inherits",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "type",
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -20018,40 +21133,62 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/index.ts",
-      "source_location": "L13",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_shortcut",
+      "target": "src_cli_shortcut_shortcut",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_shortcut",
+      "target": "src_cli_shortcut_shortcutoptions",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_shortcut",
+      "target": "src_cli_shortcut_q",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/cli/shortcut.ts",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
       "source": "src_cli_ui",
-      "target": "src_cli_ui_nextbin",
+      "target": "src_cli_ui_waituntilup",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/ui.ts",
-      "source_location": "L103",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
       "source": "src_cli_ui",
-      "target": "src_cli_ui_startnext",
+      "target": "src_cli_ui_needsbuild",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/ui.ts",
-      "source_location": "L107",
-      "weight": 1.0
-    },
-    {
-      "source": "src_cli_ui",
-      "target": "src_cli_ui_buildnext",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/cli/ui.ts",
-      "source_location": "L115",
+      "source_location": "L113",
       "weight": 1.0
     },
     {
@@ -20067,13 +21204,57 @@
     },
     {
       "source": "src_cli_ui",
+      "target": "src_cli_ui_newestmtime",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L124",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui",
+      "target": "src_cli_ui_nextbin",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L135",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui",
+      "target": "src_cli_ui_startnext",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L139",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui",
+      "target": "src_cli_ui_buildnext",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/cli/ui.ts",
+      "source_location": "L147",
+      "weight": 1.0
+    },
+    {
+      "source": "src_cli_ui",
       "target": "src_cli_ui_browsercandidates",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/ui.ts",
-      "source_location": "L133",
+      "source_location": "L165",
       "weight": 1.0
     },
     {
@@ -20084,7 +21265,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/ui.ts",
-      "source_location": "L147",
+      "source_location": "L179",
       "weight": 1.0
     },
     {
@@ -20100,13 +21281,13 @@
     },
     {
       "source": "src_cli_ui",
-      "target": "src_cli_ui_probe",
+      "target": "src_cli_ui_ensurebuilt",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/ui.ts",
-      "source_location": "L59",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
@@ -20122,13 +21303,13 @@
     },
     {
       "source": "src_cli_ui",
-      "target": "src_cli_ui_waituntilup",
+      "target": "src_cli_ui_probe",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/ui.ts",
-      "source_location": "L70",
+      "source_location": "L73",
       "weight": 1.0
     },
     {
@@ -20144,13 +21325,13 @@
     },
     {
       "source": "src_cli_ui",
-      "target": "src_cli_ui_needsbuild",
+      "target": "src_cli_ui_builtafter",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/cli/ui.ts",
-      "source_location": "L81",
+      "source_location": "L86",
       "weight": 1.0
     },
     {
@@ -20166,7 +21347,7 @@
     },
     {
       "source": "src_cli_ui",
-      "target": "src_cli_ui_newestmtime",
+      "target": "src_cli_ui_stopserver",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -22816,6 +23997,28 @@
       "weight": 1.0
     },
     {
+      "source": "ui_agents",
+      "target": "ui_agents_next_js_upgrade_reminders",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/AGENTS.md",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_agents",
+      "target": "ui_agents_this_is_not_the_next_js_you_know",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/AGENTS.md",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
       "source": "ui_app_api_cancel_route",
       "target": "ui_app_api_cancel_route_dynamic",
       "relation": "contains",
@@ -22857,6 +24060,61 @@
       "confidence_score": 1.0,
       "source_file": "ui/app/api/find/route.ts",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_app_api_github_route_state",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_app_api_github_route_get",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_app_api_github_route_post",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_app_api_github_route_dynamic",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_github_route",
+      "target": "ui_app_api_github_route_tokensource",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/app/api/github/route.ts",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -22934,6 +24192,28 @@
       "confidence_score": 1.0,
       "source_file": "ui/app/api/installed/route.ts",
       "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_shutdown_route",
+      "target": "ui_app_api_shutdown_route_post",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_app_api_shutdown_route",
+      "target": "ui_app_api_shutdown_route_dynamic",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/app/api/shutdown/route.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -23077,6 +24357,17 @@
       "confidence_score": 1.0,
       "source_file": "ui/components/FindTab.tsx",
       "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_githubsheet",
+      "target": "ui_components_githubsheet_githubsheet",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/components/GitHubSheet.tsx",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -23301,13 +24592,24 @@
     },
     {
       "source": "ui_components_widget",
+      "target": "ui_components_widget_tab",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/components/Widget.tsx",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_components_widget",
       "target": "ui_components_widget_updatesstate",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -23318,7 +24620,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L121",
+      "source_location": "L143",
       "weight": 1.0
     },
     {
@@ -23329,7 +24631,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L130",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -23340,23 +24642,12 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/components/Widget.tsx",
-      "source_location": "L19",
-      "weight": 1.0
-    },
-    {
-      "source": "ui_components_widget",
-      "target": "ui_components_widget_tab",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "ui/components/Widget.tsx",
-      "source_location": "L9",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
       "source": "ui_lib_client",
-      "target": "ui_lib_client_installedrow",
+      "target": "ui_lib_client_githubstate",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -23367,29 +24658,18 @@
     },
     {
       "source": "ui_lib_client",
+      "target": "ui_lib_client_installedrow",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/client.ts",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_client",
       "target": "ui_lib_client_installeddata",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "ui/lib/client.ts",
-      "source_location": "L28",
-      "weight": 1.0
-    },
-    {
-      "source": "ui_lib_client",
-      "target": "ui_lib_client_headers",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "ui/lib/client.ts",
-      "source_location": "L33",
-      "weight": 1.0
-    },
-    {
-      "source": "ui_lib_client",
-      "target": "ui_lib_client_getjson",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -23400,7 +24680,18 @@
     },
     {
       "source": "ui_lib_client",
-      "target": "ui_lib_client_postjson",
+      "target": "ui_lib_client_headers",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/client.ts",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_client",
+      "target": "ui_lib_client_getjson",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -23411,13 +24702,24 @@
     },
     {
       "source": "ui_lib_client",
+      "target": "ui_lib_client_postjson",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/client.ts",
+      "source_location": "L49",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_client",
       "target": "ui_lib_client_poststream",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/lib/client.ts",
-      "source_location": "L50",
+      "source_location": "L57",
       "weight": 1.0
     },
     {
@@ -23439,7 +24741,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/lib/client.ts",
-      "source_location": "L84",
+      "source_location": "L91",
       "weight": 1.0
     },
     {
@@ -23450,7 +24752,106 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/lib/client.ts",
-      "source_location": "L86",
+      "source_location": "L93",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_logout",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_githubuser",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L121",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_lastline",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L134",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_g",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_session",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_loginsnapshot",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_startlogin",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_loginstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "ui_lib_ghlogin",
+      "target": "ui_lib_ghlogin_cancellogin",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ui/lib/ghLogin.ts",
+      "source_location": "L98",
       "weight": 1.0
     },
     {
@@ -24514,6 +25915,18 @@
       "weight": 1.0
     },
     {
+      "source": "test_scout_test",
+      "target": "src_cli_shortcut_q",
+      "relation": "indirect_call",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "source_file": "test/scout.test.ts",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
       "source": "test_skillmode_test_rawresult",
       "target": "test_skillmode_test_cand",
       "relation": "indirect_call",
@@ -24647,5 +26060,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "830c8732189b7edf053868ddb9d64ddeb2a452a5"
+  "built_at_commit": "19808b9f25cd771e2c1a7414bf4228b1d3992bd2"
 }
