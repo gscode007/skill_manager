@@ -124,7 +124,7 @@ A standalone Electron app in `desktop/`. It sits in the menu bar; click the icon
 
 ```sh
 npm install
-npm run desktop:dist      # builds the widget, then dist/desktop/Skills-<version>-<arch>.dmg (and a .zip)
+npm run desktop:dist      # builds the widget, then dist/desktop/Skills-<version>-<arch>.dmg
 ```
 
 Open the `.dmg` and drag Skills to Applications. It isn't notarized: a copy you built yourself opens normally. A downloaded copy is blocked the first time: open it once, then click **Open Anyway** in System Settings → Privacy & Security.
