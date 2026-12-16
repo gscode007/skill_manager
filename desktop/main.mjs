@@ -32,6 +32,8 @@ const settingsFile = () => path.join(app.getPath("userData"), "settings.json");
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on("second-instance", () => show());
+  // macOS: opening the app again from Finder, Launchpad or Spotlight doesn't start a second copy; it sends "activate".
+  app.on("activate", () => win && show());
   app.on("window-all-closed", () => {}); // keep running in the menu bar
   app.on("before-quit", async (e) => {
     if (quitting || !server) return;
@@ -54,7 +56,10 @@ async function start() {
   }
   createTray();
   createWindow();
-  if (process.argv.includes("--show")) show(); // `npm run desktop -- --show`: open the panel straight away
+  // Open the panel on launch, so starting the app visibly does something (the menu bar icon is easy to miss, or
+  // hidden behind the notch). Not when it starts at login.
+  const atLogin = isMac && app.getLoginItemSettings().wasOpenedAtLogin;
+  if (!atLogin || process.argv.includes("--show")) show();
   await bringUp();
 }
 
@@ -246,6 +251,7 @@ function toggle() {
 
 function show() {
   place();
+  if (isMac) app.focus({ steal: true }); // a menu bar app isn't the active app until asked
   win.show();
   win.focus();
 }
