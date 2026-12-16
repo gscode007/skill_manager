@@ -64,10 +64,12 @@ export function InstallPanel({ target, name, project, onClose, onInstalled }: { 
   };
 
   const halted = outcome?.status === "halted";
+  // A tool choice is asked before anything is downloaded, so it leaves every step untouched.
+  const scanned = !!outcome && outcome.status !== "needs-choice";
   const steps: { label: string; state: StepState }[] = [
-    { label: "Fetching", state: stage > 0 || outcome ? "done" : running ? "active" : error ? "stopped" : "todo" },
-    { label: "Scanning", state: stage > 1 || outcome ? "done" : stage === 1 ? (error ? "stopped" : "active") : "todo" },
-    { label: "Summary", state: outcome ? (halted ? "stopped" : "done") : "todo" },
+    { label: "Fetching", state: stage > 0 || scanned ? "done" : running ? "active" : error ? "stopped" : "todo" },
+    { label: "Scanning", state: stage > 1 || scanned ? "done" : stage === 1 ? (error ? "stopped" : "active") : "todo" },
+    { label: "Summary", state: scanned ? (halted ? "stopped" : "done") : "todo" },
     { label: halted ? "Halted" : "Installed", state: outcome?.status === "installed" ? "done" : halted ? "stopped" : "todo" },
   ];
 
