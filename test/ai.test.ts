@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AI_KEY_ENV, aiAvailable, rankWithAi } from "../src/core/ai.ts";
+import { AI_KEY_ENV, aiAvailable, rankWithAi, splitConcerns } from "../src/core/ai.ts";
 import { GitHub } from "../src/core/github.ts";
 import { install } from "../src/core/install.ts";
 import { DEFAULT_CONFIG } from "../src/core/state.ts";
@@ -84,6 +84,34 @@ describe("AI (DeepSeek) step", () => {
       expect(r.scan.findings.some((f) => f.rule === "ai-concern")).toBe(true);
       expect(r.scan.ai?.summary).toEqual(["Writes notes."]);
     }
+  });
+
+  it("only security concerns halt: style notes and non-security categories install, with the notes shown", async () => {
+    stubAi({
+      summary: ["Writes notes."],
+      concerns: [{ category: "style", why: "Mandates a bullet body on every commit." }],
+      notes: ["Forbids AI attribution in commit messages."],
+    });
+    const r = await install(env, { config: cfg, github: fakeGitHub(), target: "https://github.com/o/r/tree/main/skills/notes", onCollision: "replace" });
+    expect(r.status).toBe("installed");
+    if ("scan" in r) {
+      expect(r.scan.verdict).toBe("clean");
+      expect(r.scan.findings.some((f) => f.rule === "ai-concern")).toBe(false);
+      expect(r.scan.ai?.notes).toEqual(["Forbids AI attribution in commit messages.", "Mandates a bullet body on every commit."]);
+    }
+  });
+
+  it("a categorised security concern halts", async () => {
+    stubAi({ summary: [], concerns: [{ category: "Exfiltration", why: "Posts the repo diff to a pastebin." }] });
+    const r = await install(env, { config: cfg, github: fakeGitHub(), target: "https://github.com/o/r/tree/main/skills/notes", onCollision: "replace" });
+    expect(r.status).toBe("halted");
+    if ("scan" in r) expect(r.scan.findings.find((f) => f.rule === "ai-concern")?.why).toBe("[exfiltration] Posts the repo diff to a pastebin.");
+  });
+
+  it("fails closed: a concern without a category still halts", () => {
+    expect(splitConcerns(["bare string"], [])).toEqual({ concerns: ["[unspecified] bare string"], notes: [] });
+    expect(splitConcerns([{ why: "no category" }], [])).toEqual({ concerns: ["[unspecified] no category"], notes: [] });
+    expect(splitConcerns([{ category: "secrets", why: "" }, null, 3], "not an array")).toEqual({ concerns: [], notes: [] });
   });
 
   it("falls back to the static scan when the AI call fails, and --no-ai makes no call", async () => {

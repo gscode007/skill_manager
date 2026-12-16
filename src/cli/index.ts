@@ -279,6 +279,7 @@ function formatScan(s: ScanResult): string[] {
   const out = [`Security scan: ${s.verdict === "clean" ? "clean" : "FLAGGED"}`];
   out.push(...s.summary.map((l) => `  ${l}`));
   if (s.ai?.summary.length) out.push(`  ${s.ai.model} says (untrusted second opinion; sent ${s.ai.sent}):`, ...s.ai.summary.map((l) => `    ${l}`));
+  if (s.ai?.notes?.length) out.push("  Notes (not security issues; these don't halt):", ...s.ai.notes.map((l) => `    ${l}`));
   if (s.aiNote) out.push(`  (${s.aiNote})`);
   const flagged = s.findings.filter((f) => f.severity !== "info");
   if (flagged.length) {

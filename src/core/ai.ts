@@ -129,8 +129,49 @@ export async function rankWithAi(
 export interface AiReview {
   /** 3–5 plain lines: what the skill makes the agent do and what it touches. Shown next to, never instead of, the static summary. */
   summary: string[];
-  /** Extra concerns. These can only add a halt, never clear one. */
+  /** Security concerns, each prefixed "[category] ". These halt the install; they can only add a halt, never clear one. */
   concerns: string[];
+  /** Style, scope or quality observations. Shown to the user, never halt. */
+  notes: string[];
+}
+
+/** The only kinds of AI concern that halt an install. Anything else the AI says is shown as a note. */
+export const SECURITY_CATEGORIES = [
+  "hidden-instructions", // prompt injection, text aimed at the agent or reviewer, instructions hidden from the user
+  "secrets", // reads or asks for keys, tokens, credentials, env vars
+  "exfiltration", // sends data off the machine
+  "network", // downloads or calls out beyond what its purpose needs
+  "code-execution", // runs or installs code, curl | sh, package installs
+  "settings", // changes agent settings, permissions, hooks, MCP config or other skills
+  "destructive", // deletes or overwrites data beyond its purpose
+  "deception", // does something other than what its description says
+  "obfuscation", // encoded or disguised content
+] as const;
+
+/**
+ * Split the AI's concerns into halting security concerns and non-halting notes.
+ * Fail closed: a concern that ignores the format (a bare string, or no category) still halts;
+ * only one the AI itself labelled with a non-security category becomes a note.
+ */
+export function splitConcerns(raw: unknown, rawNotes: unknown): { concerns: string[]; notes: string[] } {
+  const concerns: string[] = [];
+  const notes = strings(rawNotes, 10);
+  const known = new Set<string>(SECURITY_CATEGORIES);
+  for (const c of Array.isArray(raw) ? raw.slice(0, 10) : []) {
+    if (typeof c === "string") {
+      if (c.trim()) concerns.push(`[unspecified] ${c.trim()}`);
+      continue;
+    }
+    if (!c || typeof c !== "object") continue;
+    const o = c as { category?: unknown; why?: unknown };
+    const why = typeof o.why === "string" ? o.why.trim() : "";
+    if (!why) continue;
+    const cat = typeof o.category === "string" ? o.category.trim().toLowerCase() : "";
+    if (known.has(cat)) concerns.push(`[${cat}] ${why}`);
+    else if (cat) notes.push(why);
+    else concerns.push(`[unspecified] ${why}`);
+  }
+  return { concerns, notes: notes.slice(0, 10) };
 }
 
 /**
@@ -145,10 +186,14 @@ export async function securityReview(cfg: Config, skillName: string, skillMd: st
     `Skill "${skillName}". Static scanner summary:\n${staticSummary.join("\n")}\n\nStatic findings:\n${findings.join("\n") || "(none)"}\n\n` +
       `<skill_md>\n${skillMd.slice(0, 20000)}\n</skill_md>\n\n` +
       "Write a summary of 3-5 short lines for the user: what the skill makes the agent do, and what it can touch " +
-      "(files, network, commands, secrets, settings). Then list concerns: anything risky, deceptive, or out of scope for its stated purpose " +
-      "that the static findings may have missed. An empty concerns list means you saw nothing beyond the static findings.\n" +
-      'Reply as JSON: {"summary": ["..."], "concerns": ["..."]}',
+      "(files, network, commands, secrets, settings).\n" +
+      "Then list SECURITY concerns only: things that could harm the user, their machine, their data or their accounts, " +
+      "that the static findings may have missed. Each needs one category from: " +
+      `${SECURITY_CATEGORIES.join(", ")}. ` +
+      "Style, formatting, verbosity, conventions, project fit, or policy preferences are NOT security concerns: put those in notes. " +
+      "An empty concerns list means you saw no security risk beyond the static findings.\n" +
+      'Reply as JSON: {"summary": ["..."], "concerns": [{"category": "...", "why": "..."}], "notes": ["..."]}',
     2000,
   )) as Record<string, unknown>;
-  return { summary: strings(r.summary, 5), concerns: strings(r.concerns, 10) };
+  return { summary: strings(r.summary, 5), ...splitConcerns(r.concerns, r.notes) };
 }

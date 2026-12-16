@@ -28,6 +28,16 @@ export function ScanView({ scan }: { scan: ScanResult }) {
               <li key={i}>{l}</li>
             ))}
           </ul>
+          {scan.ai.notes && scan.ai.notes.length > 0 && (
+            <>
+              <p className="mt-1.5 text-[11px] text-zinc-500">Notes (not security issues; these don&apos;t halt)</p>
+              <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-xs text-zinc-600 dark:text-zinc-400">
+                {scan.ai.notes.map((l, i) => (
+                  <li key={i}>{l}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
       {scan.aiNote && <p className="text-[11px] text-zinc-500">{scan.aiNote}</p>}

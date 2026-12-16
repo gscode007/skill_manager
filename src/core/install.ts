@@ -27,7 +27,7 @@ export type CollisionChoice = "keep" | "replace" | "rename";
 
 export interface ScanResult extends ScanReport {
   /** DeepSeek's second opinion (GitHub skills only). Shown next to the static summary, never instead of it. */
-  ai?: { model: string; summary: string[]; sent: string };
+  ai?: { model: string; summary: string[]; sent: string; notes?: string[] };
   /** Why the AI review didn't run or failed. */
   aiNote?: string;
 }
@@ -159,7 +159,8 @@ async function scanDownloaded(d: Downloaded, cfg: Config, useAi: boolean, say: (
       report.summary,
       report.findings.map((f) => `${f.severity} ${f.rule} ${f.file}${f.line ? `:${f.line}` : ""}: ${f.why}`),
     );
-    report.ai = { model: cfg.ai.model, summary: review.summary, sent };
+    report.ai = { model: cfg.ai.model, summary: review.summary, sent, ...(review.notes.length ? { notes: review.notes } : {}) };
+    // Only security concerns halt; the AI's style/scope notes are shown but never block.
     for (const c of review.concerns) report.findings.push({ severity: "medium", rule: "ai-concern", file: d.mainFile, why: c });
     if (review.concerns.length) report.verdict = "flagged";
   } catch (e) {

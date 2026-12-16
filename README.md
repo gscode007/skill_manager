@@ -62,6 +62,8 @@ It never sends your installed skills, file paths, your GitHub token, anything el
 
 **Trust.** The AI's answers are treated as untrusted. Its security review is shown next to the static summary, never instead of it, and its concerns can add a halt but can never clear one.
 
+**Only security issues halt.** The review returns security concerns, each tagged with one category (`hidden-instructions`, `secrets`, `exfiltration`, `network`, `code-execution`, `settings`, `destructive`, `deception`, `obfuscation`), and separate notes for style, conventions or project fit. Only the categorised concerns halt an install; notes are printed under "Notes (not security issues; these don't halt)". The split is enforced in code, not just asked for: an item the AI labels with any other category becomes a note, and a concern with no category at all still halts (fail closed).
+
 ## How `find` works
 
 1. **Query expansion.** With a DeepSeek key, the AI writes 3–5 phrasings. Otherwise it uses the description's content words and the phrases in it (e.g. "website design system", "design system"). In skill mode Claude passes `--queries`.
