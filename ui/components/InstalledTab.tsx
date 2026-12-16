@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { postJson, type InstalledData, type InstalledRow, type UninstallOutcome } from "../lib/client.ts";
 import { UpdatePanel } from "./UpdatePanel.tsx";
-import { Badge, Button, Empty, ErrorBox, Spinner } from "./ui.tsx";
+import { Badge, Button, Empty, ErrorBox, INPUT, MOTION, Spinner } from "./ui.tsx";
 
 interface Group {
   key: string;
@@ -61,23 +61,23 @@ export function InstalledTab({ data, error, onReload, onChanged }: { data: Insta
     }
   };
 
-  if (error) return <div className="p-3"><ErrorBox>{error}</ErrorBox></div>;
+  if (error) return <div className="p-4"><ErrorBox>{error}</ErrorBox></div>;
   if (!data)
     return (
-      <div className="flex items-center justify-center gap-2 p-8 text-xs text-zinc-500">
+      <div className="flex items-center justify-center gap-2 p-8 text-desc text-fg-3">
         <Spinner /> reading your skills…
       </div>
     );
 
   return (
-    <div className="space-y-3 px-3 py-3">
-      <div className="flex gap-2">
+    <div className="space-y-4 p-4">
+      <div className="flex items-center gap-2">
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter by name, description or plugin"
           aria-label="Filter installed skills"
-          className="h-7 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2.5 text-xs outline-none placeholder:text-zinc-400 focus:border-[var(--color-accent)] dark:border-zinc-700 dark:bg-zinc-800"
+          className={`flex-1 ${INPUT}`}
         />
         <Button variant="ghost" onClick={() => void onReload()} title="Read the skill folders again">
           Refresh
@@ -87,22 +87,27 @@ export function InstalledTab({ data, error, onReload, onChanged }: { data: Insta
 
       {tools.map((t) => (
         <section key={t.tool}>
-          <h2 className="sticky top-0 z-10 -mx-3 flex items-baseline gap-2 bg-zinc-50/95 px-3 py-1 text-xs font-semibold backdrop-blur dark:bg-zinc-900/95">
+          <h2 className="sticky top-0 z-10 -mx-4 flex items-baseline gap-2 border-b border-line bg-bg/95 px-4 py-2 text-sm font-semibold backdrop-blur">
             {t.label}
-            <span className="font-normal text-zinc-500">{t.detected ? `${f ? `${t.shown.length} of ` : ""}${t.skills.length} skills` : "not detected on this machine"}</span>
+            <span className="text-xs font-normal text-fg-3">{t.detected ? `${f ? `${t.shown.length} of ` : ""}${t.skills.length} skills` : "not detected on this machine"}</span>
           </h2>
           {t.notes.map((n, i) => (
-            <p key={i} className="text-[11px] text-zinc-500">
+            <p key={i} className="mt-2 text-xs text-fg-3">
               {n}
             </p>
           ))}
           {groupsOf(t.shown).map((g) => (
-            <details key={g.key} open={!g.readOnly || !!f} className="group mt-1">
-              <summary className="cursor-pointer list-none py-1 text-[11px] text-zinc-500 select-none">
-                <span className="inline-block transition group-open:rotate-90">›</span> {g.heading} · {g.skills.length}
-                {g.readOnly && " · read-only"}
+            <details key={g.key} open={!g.readOnly || !!f} className="group mt-2">
+              <summary className={`flex cursor-pointer list-none items-center gap-2 rounded-control py-1 text-xs font-medium text-fg-3 select-none hover:text-fg-2 ${MOTION}`}>
+                <svg viewBox="0 0 16 16" aria-hidden className="size-3 transition-transform duration-(--dur-fast) ease-out group-open:rotate-90">
+                  <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>
+                  {g.heading} · {g.skills.length}
+                  {g.readOnly && " · read-only"}
+                </span>
               </summary>
-              <ul className="divide-y divide-zinc-200/70 dark:divide-zinc-800">
+              <ul className="divide-y divide-line">
                 {g.skills.map((s) => (
                   <Row
                     key={`${s.tool}|${s.path}`}
@@ -126,13 +131,13 @@ export function InstalledTab({ data, error, onReload, onChanged }: { data: Insta
 
 function Row({ s, busy, onUpdate, onRemove }: { s: InstalledRow; busy: boolean; onUpdate: () => void; onRemove: () => void }) {
   return (
-    <li className="group/row flex items-center gap-2 py-1.5">
+    <li className="group/row flex items-center gap-3 py-2">
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className="truncate text-[13px] font-medium" title={s.path}>
+        <div className="flex items-center gap-2">
+          <span className="truncate text-sm font-medium" title={s.path}>
             {s.name}
           </span>
-          {s.managed && <Badge tone="accent" title="Installed by skill-manager">managed</Badge>}
+          {s.managed && <Badge title="Installed by skill-manager">managed</Badge>}
           {s.linked && <Badge title="A link to a folder elsewhere">link</Badge>}
           {s.problems.length > 0 && (
             <Badge tone="warn" title={s.problems.join("; ")}>
@@ -140,33 +145,34 @@ function Row({ s, busy, onUpdate, onRemove }: { s: InstalledRow; busy: boolean; 
             </Badge>
           )}
         </div>
-        <p className="truncate text-[11px] text-zinc-500" title={s.description}>
+        <p className="truncate text-xs text-fg-3" title={s.description}>
           {s.description || "(no description)"}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {s.source &&
           (s.source.startsWith("https://") ? (
-            <a href={s.source} target="_blank" rel="noreferrer" className="px-1 text-[11px] text-zinc-500 hover:text-[var(--color-accent)] hover:underline">
+            <a href={s.source} target="_blank" rel="noreferrer" className={`rounded-control px-2 text-xs text-fg-3 underline-offset-4 hover:text-fg hover:underline ${MOTION}`}>
               source
             </a>
           ) : (
-            <span className="px-1 text-[11px] text-zinc-500" title={s.source}>
+            <span className="px-2 text-xs text-fg-3" title={s.source}>
               local
             </span>
           ))}
         {s.managed && s.source?.startsWith("https://") && (
-          <Button variant="ghost" onClick={onUpdate} disabled={busy}>
+          <Button variant="ghost" size="sm" onClick={onUpdate} disabled={busy}>
             Update
           </Button>
         )}
         {!s.readOnly && (
           <Button
             variant="ghost"
+            size="sm"
             onClick={onRemove}
             disabled={busy}
             // Skills you manage by hand: the button appears on hover/focus only, so 100+ rows don't shout "Uninstall".
-            className={`hover:text-red-600 ${s.managed || busy ? "" : "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"}`}
+            className={`hover:text-error ${s.managed || busy ? "" : "opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"}`}
           >
             {busy ? <Spinner /> : "Uninstall"}
           </Button>

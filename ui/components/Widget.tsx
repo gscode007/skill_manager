@@ -5,7 +5,9 @@ import { getJson, postStream, type InstalledData, type Status, type UpdateOutcom
 import { FindTab } from "./FindTab.tsx";
 import { GitHubSheet } from "./GitHubSheet.tsx";
 import { InstalledTab } from "./InstalledTab.tsx";
+import { ThemeToggle } from "./ThemeToggle.tsx";
 import { UpdatesTab } from "./UpdatesTab.tsx";
+import { MOTION, StatusDot } from "./ui.tsx";
 
 type Tab = "find" | "installed" | "updates";
 
@@ -77,15 +79,15 @@ export function Widget() {
 
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col">
-      <header className="shrink-0 border-b border-zinc-200 px-3 pt-2.5 dark:border-zinc-800">
+      <header className="shrink-0 border-b border-line bg-card px-4 pt-3">
         <div className="flex items-center gap-2">
-          <img src="/icon.svg" alt="" className="size-5" />
+          <Logo />
           <h1 className="text-sm font-semibold tracking-tight">Skills</h1>
-          <div className="ml-auto flex items-center gap-3 text-[11px] text-zinc-500">
+          <div className="ml-auto flex items-center gap-2 text-xs text-fg-3">
             {status && (
               <>
                 <Dot on={status.ai.on} label={status.ai.on ? status.ai.model : "keyword ranking"} title={status.ai.on ? `AI ranking with ${status.ai.model} via ${status.ai.host}` : `No AI step: ${status.ai.reason}`} />
-                <button onClick={() => setShowGitHub(true)} className="rounded px-1 py-0.5 hover:bg-zinc-200/60 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
+                <button onClick={() => setShowGitHub(true)} className={`flex h-7 items-center rounded-control px-2 hover:bg-hover hover:text-fg ${MOTION}`}>
                   <Dot
                     on={status.githubSignedIn}
                     label={status.githubSignedIn ? "GitHub" : "Sign in to GitHub"}
@@ -94,9 +96,10 @@ export function Widget() {
                 </button>
               </>
             )}
+            <ThemeToggle />
           </div>
         </div>
-        <nav className="mt-2 flex gap-1" role="tablist">
+        <nav className="mt-3 flex gap-1" role="tablist">
           <TabButton active={tab === "find"} onClick={() => setTab("find")}>
             Find
           </TabButton>
@@ -132,7 +135,8 @@ export function Widget() {
       )}
 
       {toast && (
-        <div role="status" className="shrink-0 border-t border-zinc-200 bg-[var(--color-accent-soft)] px-3 py-2 text-xs dark:border-zinc-800">
+        <div role="status" className="flex shrink-0 animate-fade-in items-center gap-2 border-t border-line bg-card px-4 py-3 text-desc text-fg">
+          <StatusDot className="bg-info" />
           {toast}
         </div>
       )}
@@ -140,10 +144,22 @@ export function Widget() {
   );
 }
 
+/** public/icon.svg drawn with the theme tokens, so it sits right in light and dark. */
+function Logo() {
+  return (
+    <svg viewBox="0 0 64 64" className="size-5" aria-hidden>
+      <rect x="14" y="14" width="16" height="16" rx="4" fill="var(--accent)" />
+      <rect x="34" y="14" width="16" height="16" rx="4" fill="var(--muted)" />
+      <rect x="14" y="34" width="16" height="16" rx="4" fill="var(--muted)" />
+      <path d="M42 36v12M36 42h12" stroke="var(--info)" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function Dot({ on, label, title }: { on: boolean; label: string; title: string }) {
   return (
-    <span className="flex items-center gap-1" title={title}>
-      <span className={`size-1.5 rounded-full ${on ? "bg-[var(--color-accent)]" : "bg-zinc-400"}`} />
+    <span className="flex items-center gap-2" title={title}>
+      <StatusDot className={on ? "bg-success" : "bg-muted"} />
       {label}
     </span>
   );
@@ -155,13 +171,17 @@ function TabButton({ active, onClick, children, count, highlight }: { active: bo
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`-mb-px flex items-center gap-1.5 border-b-2 px-2.5 pb-1.5 text-[13px] ${
-        active ? "border-[var(--color-accent)] font-medium text-zinc-900 dark:text-zinc-50" : "border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+      className={`-mb-px flex items-center gap-2 border-b-2 px-3 pb-2 text-sm ${MOTION} ${
+        active ? "border-accent font-medium text-fg" : "border-transparent text-fg-3 hover:text-fg"
       }`}
     >
       {children}
       {count !== undefined && (
-        <span className={`rounded-full px-1.5 text-[10px] tabular-nums ${highlight ? "bg-[var(--color-accent)] text-white dark:text-zinc-900" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"}`}>{count}</span>
+        <span
+          className={`rounded-full px-2 text-xs leading-5 font-medium tabular-nums ${highlight ? "bg-[color-mix(in_srgb,var(--info)_10%,transparent)] text-info" : "bg-raised text-fg-3"}`}
+        >
+          {count}
+        </span>
       )}
     </button>
   );

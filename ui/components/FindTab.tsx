@@ -4,7 +4,7 @@ import { useCallback, useState, type FormEvent } from "react";
 import { ago, postStream, TOOL_LABEL, type FindResult, type ScoredCandidate, type Status } from "../lib/client.ts";
 import { InstallPanel } from "./InstallPanel.tsx";
 import { ProgressLog } from "./Sheet.tsx";
-import { Badge, Button, Empty, ErrorBox, Spinner } from "./ui.tsx";
+import { Badge, Button, Empty, ErrorBox, INPUT, MOTION, Spinner } from "./ui.tsx";
 
 export function FindTab({ status, onChanged }: { status: Status | null; onChanged: (message?: string) => void }) {
   const [query, setQuery] = useState("");
@@ -44,7 +44,7 @@ export function FindTab({ status, onChanged }: { status: Status | null; onChange
   const modeNote = result ? (result.mode === "ai" ? `ranked by ${status?.ai.model ?? "DeepSeek"}` : "keyword ranking") : "";
 
   return (
-    <div className="space-y-3 px-3 py-3">
+    <div className="space-y-4 p-4">
       <form onSubmit={search} className="flex gap-2">
         <input
           autoFocus
@@ -52,21 +52,21 @@ export function FindTab({ status, onChanged }: { status: Status | null; onChange
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Describe the skill, e.g. turn a website into a design system"
           aria-label="What should the skill do?"
-          className="h-8 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2.5 text-[13px] outline-none placeholder:text-zinc-400 focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-soft)] dark:border-zinc-700 dark:bg-zinc-800"
+          className={`flex-1 ${INPUT}`}
         />
-        <Button variant="primary" type="submit" disabled={running || !query.trim()} className="h-8 px-3">
+        <Button variant="primary" type="submit" disabled={running || !query.trim()} className="h-auto min-w-16">
           {running ? <Spinner /> : "Find"}
         </Button>
       </form>
 
-      <div className="flex items-center gap-3 text-[11px] text-zinc-500">
-        <span>Install to</span>
-        <label className="flex items-center gap-1">
-          <input type="radio" name="scope" checked={!project} onChange={() => setProject(false)} className="accent-[var(--color-accent)]" /> global
+      <div className="flex items-center gap-4 text-desc text-fg-2">
+        <span className="font-medium">Install to</span>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="scope" checked={!project} onChange={() => setProject(false)} className="accent-accent" /> global
         </label>
-        <label className="flex min-w-0 items-center gap-1" title={status?.projectDir}>
-          <input type="radio" name="scope" checked={project} onChange={() => setProject(true)} className="accent-[var(--color-accent)]" />
-          <span className="truncate">project {status ? <span className="font-mono">{status.projectDir}</span> : ""}</span>
+        <label className="flex min-w-0 items-center gap-2" title={status?.projectDir}>
+          <input type="radio" name="scope" checked={project} onChange={() => setProject(true)} className="accent-accent" />
+          <span className="truncate">project {status ? <span className="font-mono text-xs text-fg-3">{status.projectDir}</span> : ""}</span>
         </label>
       </div>
 
@@ -74,20 +74,20 @@ export function FindTab({ status, onChanged }: { status: Status | null; onChange
       {error && <ErrorBox>{error}</ErrorBox>}
 
       {result && (
-        <div className="space-y-2">
-          <p className="text-[11px] text-zinc-500">
+        <div className="space-y-3">
+          <p className="text-xs text-fg-3">
             {result.results.length} result{result.results.length === 1 ? "" : "s"} · {modeNote} · {result.considered} read in {(result.elapsedMs / 1000).toFixed(1)}s
           </p>
           {!result.results.length && <Empty>{result.suggestion ?? "Nothing cleared the relevance bar. Try a sharper description."}</Empty>}
-          <ol className="space-y-2">
+          <ol className="space-y-3">
             {result.results.map((c, i) => (
               <Card key={c.url} c={c} n={i + 1} installed={justInstalled.has(c.url)} onInstall={() => setInstalling(c)} />
             ))}
           </ol>
           {result.alreadyInstalled.length > 0 && (
-            <div className="pt-1">
-              <p className="mb-1 text-[11px] text-zinc-500">Already installed (left out of the ranking)</p>
-              <ol className="space-y-2">
+            <div className="pt-2">
+              <p className="mb-2 text-xs text-fg-3">Already installed (left out of the ranking)</p>
+              <ol className="space-y-3">
                 {result.alreadyInstalled.map((c) => (
                   <Card key={c.url} c={c} installed onInstall={() => setInstalling(c)} />
                 ))}
@@ -95,12 +95,12 @@ export function FindTab({ status, onChanged }: { status: Status | null; onChange
             </div>
           )}
           {result.warnings.map((w, i) => (
-            <p key={i} className="text-[11px] text-amber-700 dark:text-amber-400">
+            <p key={i} className="text-xs text-warn-ink">
               note: {w}
             </p>
           ))}
           {result.aiSent && (
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-xs text-fg-3">
               Privacy: {result.aiFailed ? "tried to send" : "sent"} {result.aiSent} (nothing about your machine or installed skills).
             </p>
           )}
@@ -118,30 +118,32 @@ export function FindTab({ status, onChanged }: { status: Status | null; onChange
 
 function Card({ c, n, installed, onInstall }: { c: ScoredCandidate; n?: number; installed?: boolean; onInstall: () => void }) {
   return (
-    <li className="rounded-lg border border-zinc-200 bg-white px-2.5 py-2 dark:border-zinc-800 dark:bg-zinc-800/40">
-      <div className="flex items-start gap-2">
-        {n !== undefined && <span className="mt-px w-4 shrink-0 text-right text-[11px] text-zinc-400 tabular-nums">{n}</span>}
+    <li className={`rounded-card border border-line bg-card p-5 shadow-card hover:border-line-strong ${MOTION}`}>
+      <div className="flex items-start gap-3">
+        {n !== undefined && <span className="w-4 shrink-0 text-right font-mono text-xs leading-5 text-fg-3 tabular-nums">{n}</span>}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <a href={c.url} target="_blank" rel="noreferrer" className="font-medium hover:underline">
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={c.url} target="_blank" rel="noreferrer" className="min-w-0 truncate text-title font-medium underline-offset-4 hover:underline">
               {c.name}
             </a>
-            {installed && <Badge tone="accent">Installed{c.installed && c.installed.as !== c.name ? ` as ${c.installed.as}` : ""}</Badge>}
-            {c.upgrade && <Badge tone="warn">update available</Badge>}
+            {installed && <Badge tone="success">Installed{c.installed && c.installed.as !== c.name ? ` as ${c.installed.as}` : ""}</Badge>}
+            {c.upgrade && <Badge tone="info">update available</Badge>}
             {c.tools.map((t) => (
               <Badge key={t}>{TOOL_LABEL[t] ?? t}</Badge>
             ))}
           </div>
-          <p className="mt-0.5 text-xs text-zinc-700 dark:text-zinc-300">{c.why}</p>
-          <p className="mt-1 flex flex-wrap gap-x-2 text-[11px] text-zinc-500">
-            <span className="truncate">{c.repo}</span>
+          <p className="mt-1 line-clamp-2 text-desc text-fg-2" title={c.why}>
+            {c.why}
+          </p>
+          <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-fg-3">
+            <span className="truncate font-mono">{c.repo}</span>
             {c.meta && <span className="tabular-nums">★ {c.meta.stars}</span>}
             {c.meta && <span>updated {ago(c.meta.pushedAt)}</span>}
             <span title="relevance (0–10)">rel {c.relevance}</span>
           </p>
         </div>
         {(!installed || c.upgrade) && (
-          <Button variant="primary" onClick={onInstall}>
+          <Button variant="primary" size="sm" onClick={onInstall}>
             {c.upgrade ? "Update" : "Install"}
           </Button>
         )}

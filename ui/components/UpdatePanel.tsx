@@ -50,29 +50,29 @@ export function UpdatePanel({ name, onClose, onChanged }: { name: string | "all"
 
   return (
     <Sheet title={name === "all" ? "Update all" : `Update ${name}`} onClose={onClose} canClose={!running}>
-      <div className="space-y-3">
+      <div className="space-y-4">
         {running && (
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <div className="flex items-center gap-2 text-desc text-fg-3">
             <Spinner /> fetching and scanning…
           </div>
         )}
         <ProgressLog lines={lines} />
         {error && <ErrorBox>{error}</ErrorBox>}
         {results?.map((r) => (
-          <div key={`${r.tool}|${r.name}`} className="space-y-2 rounded-lg border border-zinc-200 px-2.5 py-2 dark:border-zinc-800">
+          <div key={`${r.tool}|${r.name}`} className="space-y-3 rounded-card border border-line bg-card p-5 shadow-card">
             <div className="flex items-center gap-2">
-              <span className="font-medium">{r.name}</span>
-              <Badge tone={r.status === "updated" ? "accent" : r.status === "halted" || r.status === "error" ? "bad" : "plain"}>{r.status}</Badge>
+              <span className="truncate text-title font-medium">{r.name}</span>
+              <Badge tone={r.status === "updated" ? "success" : r.status === "halted" || r.status === "error" ? "bad" : "plain"}>{r.status}</Badge>
             </div>
             {(r.status === "updated" || r.status === "halted") && (
               <>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-xs text-fg-3">
                   {r.changes.length} file change{r.changes.length === 1 ? "" : "s"}: <span className="font-mono">{r.changes.slice(0, 8).join(", ")}{r.changes.length > 8 ? ", …" : ""}</span>
                 </p>
                 <ScanView scan={r.scan} />
               </>
             )}
-            <p className="text-xs">{r.status === "halted" ? "Halted: nothing was changed. Proceed approves exactly this downloaded version." : r.message}</p>
+            <p className="text-desc">{r.status === "halted" ? "Halted: nothing was changed. Proceed approves exactly this downloaded version." : r.message}</p>
             {r.status === "halted" && (
               <div className="flex gap-2">
                 <Button variant="danger" disabled={running} onClick={() => void run({ name: r.name, yes: true })}>

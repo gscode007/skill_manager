@@ -3,45 +3,63 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
+type Size = "md" | "sm";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-[var(--color-accent)] text-white hover:brightness-110 dark:text-zinc-950",
-  secondary: "border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
-  danger: "border border-red-300 bg-white text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-zinc-800 dark:text-red-400 dark:hover:bg-red-950",
-  ghost: "text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+  primary: "bg-primary-bg text-primary-fg shadow-[inset_0_1px_0_rgba(255,255,255,.12)] hover:bg-(--primary-hover)",
+  secondary: "border border-line bg-card text-fg hover:bg-raised",
+  danger: "bg-error text-(--on-error) shadow-[inset_0_1px_0_rgba(255,255,255,.12)] hover:bg-[color-mix(in_srgb,var(--error),var(--text)_12%)]",
+  ghost: "text-fg-2 hover:bg-hover hover:text-fg",
 };
 
-export function Button({ variant = "secondary", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+const SIZES: Record<Size, string> = {
+  md: "h-8 px-4 text-sm",
+  sm: "h-7 px-3 text-desc",
+};
+
+/** Hover/press motion shared by every interactive control. */
+export const MOTION = "transition-[background-color,border-color,color,opacity,transform] duration-(--dur-fast) ease-out";
+
+export function Button({ variant = "secondary", size = "md", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
   return (
     <button
       {...props}
-      className={`inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md px-2.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap select-none active:scale-[.98] disabled:pointer-events-none disabled:opacity-45 ${MOTION} ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
     />
   );
 }
 
-export function Badge({ children, tone = "plain", title }: { children: ReactNode; tone?: "plain" | "accent" | "warn" | "bad"; title?: string }) {
-  const tones = {
-    plain: "bg-zinc-200/70 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
-    accent: "bg-[var(--color-accent-soft)] text-[var(--color-accent)]",
-    warn: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-    bad: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300",
-  };
+/** Text input: 14px, padding 8/12, strong hairline, accent border on focus, error border when aria-invalid. */
+export const INPUT =
+  "min-w-0 rounded-control border border-line-strong bg-bg px-3 py-2 text-sm text-fg outline-none placeholder:text-fg-3 transition-[border-color] duration-(--dur-fast) ease-out focus:border-accent focus-visible:outline-none aria-[invalid=true]:border-error";
+
+type Tone = "plain" | "success" | "warn" | "bad" | "info";
+
+/** A small neutral pill. Status tones add a colored dot; color is never a fill. */
+export function Badge({ children, tone = "plain", title }: { children: ReactNode; tone?: Tone; title?: string }) {
+  const text = { plain: "text-fg-2", success: "text-fg-2", warn: "text-warn-ink", bad: "text-error", info: "text-info" }[tone];
+  const dot = { plain: "", success: "bg-success", warn: "bg-warning", bad: "bg-error", info: "bg-info" }[tone];
   return (
-    <span title={title} className={`inline-flex items-center rounded px-1.5 py-px text-[10px] font-medium whitespace-nowrap ${tones[tone]}`}>
+    <span title={title} className={`inline-flex h-5 items-center gap-1 rounded-full border border-line bg-card px-2 text-xs font-medium whitespace-nowrap ${text}`}>
+      {dot && <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${dot}`} />}
       {children}
     </span>
   );
 }
 
+/** Takes the current text color, so it reads on any button or surface. */
 export function Spinner() {
-  return <span aria-hidden className="inline-block size-3 animate-spin rounded-full border-2 border-zinc-300 border-t-[var(--color-accent)]" />;
+  return <span aria-hidden className="inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent opacity-70" />;
 }
 
 export function ErrorBox({ children }: { children: ReactNode }) {
-  return <div className="rounded-md border border-red-200 bg-red-50 px-2.5 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">{children}</div>;
+  return <div className="rounded-r-control border-l-2 border-error bg-card py-2 pr-3 pl-3 text-desc text-fg">{children}</div>;
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="px-3 py-8 text-center text-xs text-zinc-500">{children}</p>;
+  return <p className="px-4 py-8 text-center text-desc text-fg-3">{children}</p>;
+}
+
+export function StatusDot({ className }: { className: string }) {
+  return <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${className}`} />;
 }

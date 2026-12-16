@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import { THEME_BOOT_SCRIPT } from "../lib/theme.ts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,16 +14,18 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#18181b" },
-  ],
+  colorScheme: "light dark",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">{children}</body>
+    // The boot script swaps data-theme before React hydrates, hence suppressHydrationWarning.
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
+      <body className="bg-bg text-fg">{children}</body>
     </html>
   );
 }

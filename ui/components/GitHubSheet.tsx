@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getJson, postJson, type GitHubState } from "../lib/client.ts";
 import { Sheet } from "./Sheet.tsx";
-import { Badge, Button, ErrorBox, Spinner } from "./ui.tsx";
+import { Badge, Button, ErrorBox, Spinner, StatusDot } from "./ui.tsx";
 
 /**
  * Sign in to GitHub with the gh CLI's device flow: show the one-time code, open github.com/login/device,
@@ -78,9 +78,9 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
 
   return (
     <Sheet title="GitHub account" onClose={onClose} canClose={!busy}>
-      <div className="space-y-3 text-xs">
+      <div className="space-y-4 text-desc">
         {!gh && !error && (
-          <div className="flex items-center gap-2 text-zinc-500">
+          <div className="flex items-center gap-2 text-fg-3">
             <Spinner /> checking sign-in…
           </div>
         )}
@@ -88,15 +88,15 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
         {gh?.signedIn && !waiting && (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-[var(--color-accent)]" />
+              <StatusDot className="bg-success" />
               <span>
                 Signed in{gh.user ? <> as <span className="font-semibold">{gh.user}</span></> : null}
               </span>
-              <Badge tone="accent">{gh.source === "env" ? "GH_TOKEN" : "gh CLI"}</Badge>
+              <Badge>{gh.source === "env" ? "GH_TOKEN" : "gh CLI"}</Badge>
             </div>
-            <p className="text-zinc-500">Code search is on and GitHub's limits are higher.</p>
+            <p className="text-fg-2">Code search is on and GitHub's limits are higher.</p>
             {gh.source === "env" ? (
-              <p className="text-zinc-500">The token comes from GH_TOKEN or GITHUB_TOKEN where skills ui was started. Unset it there to sign out.</p>
+              <p className="text-fg-2">The token comes from GH_TOKEN or GITHUB_TOKEN where skills ui was started. Unset it there to sign out.</p>
             ) : (
               <Button variant="danger" onClick={() => void act("logout")} disabled={busy}>
                 {busy ? <Spinner /> : null} Sign out
@@ -110,8 +110,8 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
             <p>
               Not signed in. Without GitHub, <span className="font-medium">code search is off</span> and searches hit lower limits.
             </p>
-            <p className="text-zinc-500">
-              Sign-in runs <code className="rounded bg-zinc-200/70 px-1 dark:bg-zinc-800">gh auth login</code> on this computer. You approve a one-time code on github.com, and gh
+            <p className="text-fg-2">
+              Sign-in runs <code className="rounded border border-line bg-raised px-1 font-mono">gh auth login</code> on this computer. You approve a one-time code on github.com, and gh
               keeps the token in its own credential store. This app never sees your password, and the token never reaches the browser.
             </p>
             {failed && gh.login.message && <ErrorBox>{gh.login.message}</ErrorBox>}
@@ -123,12 +123,12 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
 
         {waiting && gh.login.code && (
           <div className="space-y-3">
-            <ol className="list-decimal space-y-1 pl-4 text-zinc-600 dark:text-zinc-400">
+            <ol className="list-decimal space-y-1 pl-4 text-fg-2">
               <li>Copy this one-time code (it's already on your clipboard).</li>
               <li>Open GitHub, paste the code and approve.</li>
             </ol>
             <div className="flex items-center gap-2">
-              <span className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 font-mono text-lg font-semibold tracking-widest select-all dark:border-zinc-700 dark:bg-zinc-800">
+              <span className="rounded-control border border-line-strong bg-bg px-4 py-2 font-mono text-lg font-semibold tracking-widest select-all">
                 {gh.login.code}
               </span>
               <Button onClick={() => void copy()}>{copied ? "Copied" : "Copy"}</Button>
@@ -141,7 +141,7 @@ export function GitHubSheet({ onClose, onChanged }: { onClose: () => void; onCha
                 Cancel
               </Button>
             </div>
-            <div className="flex items-center gap-2 text-zinc-500">
+            <div className="flex items-center gap-2 text-fg-3">
               <Spinner /> waiting for you to approve on GitHub… this window updates by itself.
             </div>
           </div>

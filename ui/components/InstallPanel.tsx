@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { postJson, postStream, TOOL_LABEL, type InstallOutcome } from "../lib/client.ts";
 import { ScanView } from "./ScanView.tsx";
 import { ProgressLog, Sheet, Steps, type StepState } from "./Sheet.tsx";
-import { Button, ErrorBox, Spinner } from "./ui.tsx";
+import { Button, ErrorBox, Spinner, StatusDot } from "./ui.tsx";
 
 interface Opts {
   yes?: boolean;
@@ -75,10 +75,10 @@ export function InstallPanel({ target, name, project, onClose, onInstalled }: { 
 
   return (
     <Sheet title={<>Install {name}</>} onClose={onClose} canClose={!running}>
-      <div className="space-y-3">
+      <div className="space-y-4">
         <Steps steps={steps} />
         {running && (
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <div className="flex items-center gap-2 text-desc text-fg-3">
             <Spinner /> working…
           </div>
         )}
@@ -88,15 +88,18 @@ export function InstallPanel({ target, name, project, onClose, onInstalled }: { 
         {outcome && "scan" in outcome && <ScanView scan={outcome.scan} />}
 
         {outcome?.status === "installed" && (
-          <div className="space-y-1 rounded-md bg-[var(--color-accent-soft)] px-2.5 py-2 text-xs">
-            <p className="font-medium">{outcome.message}</p>
-            <p className="text-zinc-600 dark:text-zinc-400">Use it: {outcome.invoke}</p>
+          <div className="flex gap-3 rounded-card border border-line bg-card px-4 py-3 shadow-card">
+            <StatusDot className="mt-2 bg-success" />
+            <div className="min-w-0 space-y-1">
+              <p className="text-sm font-medium">{outcome.message}</p>
+              <p className="text-desc text-fg-2">Use it: {outcome.invoke}</p>
+            </div>
           </div>
         )}
 
         {halted && (
-          <div className="space-y-2">
-            <p className="text-xs">Nothing was installed. Proceed approves exactly this downloaded copy.</p>
+          <div className="space-y-3">
+            <p className="text-desc">Nothing was installed. Proceed approves exactly this downloaded copy.</p>
             <div className="flex gap-2">
               <Button variant="danger" disabled={running} onClick={() => void run({ yes: true })}>
                 Proceed anyway
@@ -109,19 +112,19 @@ export function InstallPanel({ target, name, project, onClose, onInstalled }: { 
         )}
 
         {outcome?.status === "collision" && (
-          <div className="space-y-2 text-xs">
+          <div className="space-y-3 text-desc">
             <p className="font-medium">A skill named {outcome.name} already exists for {TOOL_LABEL[outcome.tool]}.</p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
-              <dt className="text-zinc-500">Existing</dt>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2">
+              <dt className="text-fg-3">Existing</dt>
               <dd>
-                <span className="font-mono text-[11px]">{outcome.existing.path}</span>
+                <span className="font-mono text-xs">{outcome.existing.path}</span>
                 {outcome.existing.managedByUs ? " (installed by skill-manager)" : ""}
                 <br />
                 {outcome.existing.description || "(no description)"}
               </dd>
-              <dt className="text-zinc-500">Incoming</dt>
+              <dt className="text-fg-3">Incoming</dt>
               <dd>
-                <span className="font-mono text-[11px]">{outcome.incoming.source}</span>
+                <span className="font-mono text-xs">{outcome.incoming.source}</span>
                 <br />
                 {outcome.incoming.description || "(no description)"}
               </dd>
@@ -141,7 +144,7 @@ export function InstallPanel({ target, name, project, onClose, onInstalled }: { 
         )}
 
         {outcome?.status === "needs-choice" && (
-          <div className="space-y-2 text-xs">
+          <div className="space-y-3 text-desc">
             <p>More than one tool can use this skill. Install it for:</p>
             <div className="flex flex-wrap gap-2">
               {outcome.choices.map((c) => (
@@ -153,7 +156,7 @@ export function InstallPanel({ target, name, project, onClose, onInstalled }: { 
           </div>
         )}
 
-        {outcome?.status === "kept" && <p className="text-xs">{outcome.message}</p>}
+        {outcome?.status === "kept" && <p className="text-desc">{outcome.message}</p>}
 
         {!running && (outcome?.status === "installed" || outcome?.status === "kept" || error) && (
           <Button variant="primary" onClick={onClose}>
