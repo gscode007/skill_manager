@@ -23,6 +23,7 @@ let chosenProject = false; // true once a project folder was picked in this app 
 let serving = null; // the project the running server actually uses, for the menu
 let server = null; // the `skills ui` process this app started, if it's still serving
 let hiddenAt = 0;
+let shownAt = 0;
 let quitting = false;
 
 const isMac = process.platform === "darwin";
@@ -187,6 +188,8 @@ function createWindow() {
   if (isMac) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   win.on("blur", () => {
     if (win.webContents.isDevToolsOpened()) return;
+    // Opened from Finder, the app can lose focus back to Finder right after the panel appears: don't hide then.
+    if (Date.now() - shownAt < 800) return;
     win.hide();
     hiddenAt = Date.now();
   });
@@ -252,6 +255,7 @@ function toggle() {
 function show() {
   place();
   if (isMac) app.focus({ steal: true }); // a menu bar app isn't the active app until asked
+  shownAt = Date.now();
   win.show();
   win.focus();
 }
