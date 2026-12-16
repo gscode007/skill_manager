@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+  Opens the Skills widget from a Windows shortcut without a console window (see `skills shortcut`).
+  Runs `skills ui` hidden: it reuses a widget server that is already running, or starts one, then opens the app window.
+  Output goes to %TEMP%\skills-widget.log.
+  Arguments: <node.exe> <bin\skills.js> <project dir>
+-->
+<job>
+<script language="JScript"><![CDATA[
+var a = WScript.Arguments;
+if (a.length < 3) {
+  WScript.Echo("usage: wscript skills-widget.wsf <node.exe> <skills.js> <project dir>");
+  WScript.Quit(1);
+}
+var sh = new ActiveXObject("WScript.Shell");
+var log = sh.ExpandEnvironmentStrings("%TEMP%") + "\\skills-widget.log";
+function q(s) { return '"' + s + '"'; }
+var cmd = q(a.Item(0)) + " " + q(a.Item(1)) + " ui --project-dir " + q(a.Item(2)) + " > " + q(log) + " 2>&1";
+// cmd /c strips the outer quotes and keeps the inner ones. 0 = hidden window, false = don't wait.
+sh.Run("cmd /c \"" + cmd + "\"", 0, false);
+]]></script>
+</job>

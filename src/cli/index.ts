@@ -8,7 +8,8 @@ import { find, rankLastSearch, rankNone, recordLastSearch, skillModeJson, type F
 import { setupClaudeSkill } from "../core/setup.ts";
 import { cancelPending, install, uninstall, update, type CollisionChoice, type ScanResult } from "../core/install.ts";
 import type { ToolId } from "../core/types.ts";
-import { runUi } from "./ui.ts";
+import { shortcut } from "./shortcut.ts";
+import { ensureBuilt, runUi } from "./ui.ts";
 
 const program = new Command()
   .name("skills")
@@ -273,6 +274,34 @@ program
   .action(async (opts: { port: number; projectDir: string; open: boolean; rebuild?: boolean }) => {
     if (!Number.isInteger(opts.port) || opts.port < 1024 || opts.port > 65535) throw new Error("--port must be 1024–65535");
     await runUi({ port: opts.port, projectDir: path.resolve(opts.projectDir), open: opts.open, rebuild: !!opts.rebuild, say: (m) => process.stdout.write(`${m}\n`) });
+  });
+
+program
+  .command("shortcut")
+  .description("Windows: add a Skills shortcut to the Start menu and desktop that opens the widget (right-click it to pin to the taskbar)")
+  .option("--project-dir <dir>", "project for project-scoped skills and project installs", process.cwd())
+  .option("--remove", "delete the shortcuts instead")
+  .action(async (opts: { projectDir: string; remove?: boolean }) => {
+    const projectDir = path.resolve(opts.projectDir);
+    // Build now, so the first click opens the widget instead of waiting a minute with nothing on screen.
+    if (!opts.remove) await ensureBuilt(false, (m) => process.stdout.write(`${m}\n`));
+    const paths = await shortcut({ projectDir, remove: !!opts.remove });
+    if (opts.remove) {
+      process.stdout.write(paths.length ? `Removed:\n${paths.map((p) => `  ${p}`).join("\n")}\n` : "No Skills shortcuts to remove.\n");
+      return;
+    }
+    process.stdout.write(
+      [
+        "Added the Skills shortcut:",
+        ...paths.map((p) => `  ${p}`),
+        `Project: ${projectDir}`,
+        "",
+        "To pin it: open Start, find Skills, right-click it and choose Pin to taskbar (or Pin to Start).",
+        "Clicking it starts the widget server in the background if it isn't running, then opens the widget.",
+        "The server keeps running after you close the window, so the next click opens at once.",
+        "",
+      ].join("\n"),
+    );
   });
 
 function formatScan(s: ScanResult): string[] {

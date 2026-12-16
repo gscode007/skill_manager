@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UI_DIR = path.join(ROOT, "ui");
 const BUILD_ID = path.join(UI_DIR, ".next", "BUILD_ID");
 const HOST = "127.0.0.1";
@@ -20,18 +20,22 @@ export interface UiOptions {
 /** `skills ui`: build the widget if needed, serve it on 127.0.0.1 only, and open it in its own app window. */
 export async function runUi(o: UiOptions): Promise<void> {
   const url = `http://${HOST}:${o.port}`;
-  const running = await probe(url);
-  if (running === "ours") {
-    o.say(`The widget is already running at ${url}.`);
-    if (o.open) openAppWindow(url, o.say);
-    return;
+  let running = await probe(url);
+  if (running.kind === "ours") {
+    // A server started before the last build hands out pages whose script files are gone, so they fail to load.
+    if (!o.rebuild && !(await needsBuild()) && !(await builtAfter(running.startedAt))) {
+      o.say(`The widget is already running at ${url}.`);
+      if (o.open) openAppWindow(url, o.say);
+      return;
+    }
+    o.say("the running widget server is older than the widget's code; restarting it…");
+    await stopServer(url);
+    running = await probe(url);
+    if (running.kind === "ours") throw new Error(`couldn't stop the old widget server on port ${o.port}; close the terminal running \`skills ui\` and try again`);
   }
-  if (running === "other") throw new Error(`port ${o.port} is in use by something else; pick another with --port`);
+  if (running.kind === "other") throw new Error(`port ${o.port} is in use by something else; pick another with --port`);
 
-  if (o.rebuild || (await needsBuild())) {
-    o.say("building the widget (first run or code changed; about a minute)…");
-    await buildNext();
-  }
+  await ensureBuilt(o.rebuild, o.say);
 
   o.say(`starting ${url} (local only)…`);
   const server = startNext(["start", UI_DIR, "-H", HOST, "-p", String(o.port)], o.projectDir);
@@ -54,24 +58,52 @@ export async function runUi(o: UiOptions): Promise<void> {
   await new Promise<void>((resolve) => server.on("exit", () => resolve()));
 }
 
+/** Build the widget when there's no build yet or the code changed since (or always, with rebuild). */
+export async function ensureBuilt(rebuild: boolean, say: (m: string) => void): Promise<void> {
+  if (rebuild || (await needsBuild())) {
+    say("building the widget (first run or code changed; about a minute)…");
+    await buildNext();
+  }
+}
+
 // ---------------------------------------------------------------------------
 
-async function probe(url: string): Promise<"ours" | "other" | "free"> {
+type Probe = { kind: "free" } | { kind: "other" } | { kind: "ours"; startedAt: number };
+
+async function probe(url: string): Promise<Probe> {
   let res: Response;
   try {
     res = await fetch(`${url}/api/status`, { signal: AbortSignal.timeout(1500) });
   } catch {
-    return "free";
+    return { kind: "free" };
   }
-  const body = (await res.json().catch(() => ({}))) as { app?: string };
-  return body.app === "skill-manager" ? "ours" : "other";
+  const body = (await res.json().catch(() => ({}))) as { app?: string; startedAt?: number };
+  // Servers from before startedAt existed count as started at 0, so they're always treated as stale.
+  return body.app === "skill-manager" ? { kind: "ours", startedAt: body.startedAt ?? 0 } : { kind: "other" };
+}
+
+/** True if the build on disk is newer than a server that started at startedAt. */
+async function builtAfter(startedAt: number): Promise<boolean> {
+  if (!existsSync(BUILD_ID)) return true;
+  return (await fs.stat(BUILD_ID)).mtimeMs > startedAt;
+}
+
+/** Ask a running widget server to exit, and wait (up to 10s) for the port to free up. */
+async function stopServer(url: string): Promise<void> {
+  try {
+    await fetch(`${url}/api/shutdown`, { method: "POST", headers: { "x-skills-ui": "1" }, signal: AbortSignal.timeout(3000) });
+  } catch {
+    // it may close the connection as it exits
+  }
+  const until = Date.now() + 10_000;
+  while (Date.now() < until && (await probe(url)).kind === "ours") await new Promise((r) => setTimeout(r, 300));
 }
 
 async function waitUntilUp(url: string, ms: number, server: ChildProcess): Promise<boolean> {
   const until = Date.now() + ms;
   while (Date.now() < until) {
     if (server.exitCode !== null) return false;
-    if ((await probe(url)) === "ours") return true;
+    if ((await probe(url)).kind === "ours") return true;
     await new Promise((r) => setTimeout(r, 400));
   }
   return false;
