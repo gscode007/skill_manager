@@ -115,8 +115,9 @@ function formatFind(r: FindResult): string {
   r.results.forEach((c, i) => {
     const stars = c.meta ? `★${c.meta.stars}` : "★?";
     const updated = c.meta ? `updated ${c.meta.pushedAt.slice(0, 10)}` : "";
-    const tag = c.upgrade ? "  [update available]" : "";
-    out.push(`${String(i + 1).padStart(2)}. ${c.name}  [${c.tools.join(", ")}]  ${c.repo} ${stars} ${updated}  rel ${c.relevance}${tag}`);
+    const installs = c.signals?.installs !== undefined ? ` ${compact(c.signals.installs)} installs` : "";
+    const tag = [c.upgrade && "update available", c.trending && "trending", c.underused && "underused"].filter(Boolean).map((t) => `  [${t}]`).join("");
+    out.push(`${String(i + 1).padStart(2)}. ${c.name}  [${c.tools.join(", ")}]  ${c.repo} ${stars}${installs} ${updated}  rel ${c.relevance}${tag}`);
     out.push(`    ${c.why}`);
     out.push(`    ${c.url}`);
   });
@@ -127,8 +128,14 @@ function formatFind(r: FindResult): string {
   }
   for (const w of r.warnings) out.push(`note: ${w}`);
   if (r.aiSent) out.push(`privacy: ${r.aiFailed ? "tried to send" : "sent"} ${r.aiSent} (nothing about your machine or installed skills). Turn off with --no-ai.`);
+  if (r.webSent) out.push(`privacy: sent ${r.webSent}. Turn off under "web" in ~/.skill-manager/config.json.`);
   if (r.results.length) out.push(`\nInstall with: skills install <n>`);
   return out.join("\n");
+}
+
+/** 172936 -> 173K */
+function compact(n: number): string {
+  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
 
 program

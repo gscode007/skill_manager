@@ -93,16 +93,74 @@ export function capPerRepo<T extends { repo: string }>(sorted: T[], perRepo: num
   });
 }
 
-export const WEIGHTS = { relevance: 0.6, maintenance: 0.2, quality: 0.2 };
+/**
+ * A repo's stars say something about a skill inside it only when the repo is about skills or
+ * agents, or the skill is the whole repo. A popular library that ships one skill file doesn't count.
+ */
+export function starsSpeakForSkill(c: Pick<ScoredCandidate, "meta" | "pathInRepo">): boolean {
+  if (!c.meta) return false;
+  if (c.pathInRepo === "") return true;
+  return /skill|claude|agent|codex|cursor|prompt|llm|copilot|\bai\b/i.test(`${c.meta.repo} ${c.meta.description}`);
+}
 
-export function finalScore(relevance: number, maintenance: number, quality: number): number {
-  return round2((relevance / 10) * WEIGHTS.relevance + maintenance * WEIGHTS.maintenance + quality * WEIGHTS.quality);
+const logNorm = (n: number, full: number) => Math.min(1, Math.log10(Math.max(0, n) + 1) / Math.log10(full + 1));
+
+/**
+ * 0–1. skills.sh installs weigh most (real use), then GitHub stars, then Hacker News points.
+ * A signal that wasn't looked up is left out of the average rather than counted as zero.
+ */
+export function popularityScore(c: Pick<ScoredCandidate, "meta" | "signals" | "pathInRepo">): number {
+  const parts: [value: number, weight: number][] = [];
+  if (c.signals?.installs !== undefined) parts.push([logNorm(c.signals.installs, 100_000), 0.5]);
+  if (c.meta && starsSpeakForSkill(c)) parts.push([logNorm(c.meta.stars, 10_000), 0.35]);
+  if (c.signals?.hnPoints !== undefined) parts.push([logNorm(c.signals.hnPoints, 1_000), 0.15]);
+  if (!parts.length) return 0.2;
+  const total = parts.reduce((s, [, w]) => s + w, 0);
+  return round2(parts.reduce((s, [v, w]) => s + v * w, 0) / total);
+}
+
+export const WEIGHTS = { relevance: 0.45, popularity: 0.4, maintenance: 0.15 };
+
+/** Order within a relevance tier: relevance still leads, but popularity counts for nearly as much. */
+export function blendedScore(relevance: number, popularity: number, maintenance: number): number {
+  return round2((relevance / 10) * WEIGHTS.relevance + popularity * WEIGHTS.popularity + maintenance * WEIGHTS.maintenance);
+}
+
+/** Relevance at or above this is a strong match. */
+export const STRONG_RELEVANCE = 8;
+
+export const tierOf = (relevance: number): "strong" | "good" => (relevance >= STRONG_RELEVANCE ? "strong" : "good");
+
+/** Strong matches first, then by blended score. A popular, clearly relevant skill beats an obscure one that scored a hair higher. */
+export function byTierThenScore(a: ScoredCandidate, b: ScoredCandidate): number {
+  const ta = a.relevance >= STRONG_RELEVANCE ? 1 : 0;
+  const tb = b.relevance >= STRONG_RELEVANCE ? 1 : 0;
+  return tb - ta || b.score - a.score;
+}
+
+/** Hacker News points in the last 30 days that make a skill "trending". */
+export const TRENDING_POINTS = 20;
+/** Fewer skills.sh installs than this counts as underused. */
+export const UNDERUSED_INSTALLS = 500;
+
+export const isTrending = (c: Pick<ScoredCandidate, "signals">) => (c.signals?.hnRecentPoints ?? 0) >= TRENDING_POINTS;
+
+/**
+ * Useful but underused: a strong, well-made, maintained match that people notice
+ * (100+ stars or 30+ Hacker News points) but that few have installed through skills.sh.
+ */
+export function isUnderused(c: Pick<ScoredCandidate, "signals" | "meta" | "pathInRepo" | "relevance" | "quality" | "maintenance">): boolean {
+  const installs = c.signals?.installs;
+  if (installs === undefined || installs >= UNDERUSED_INSTALLS) return false;
+  if (c.relevance < STRONG_RELEVANCE || c.quality < 0.6 || c.maintenance < 0.5) return false;
+  return (starsSpeakForSkill(c) && (c.meta?.stars ?? 0) >= 100) || (c.signals?.hnPoints ?? 0) >= 30;
 }
 
 /** One-line "why it matches" for heuristic mode. */
 export function heuristicWhy(r: RelevanceResult, description: string): string {
   const desc = description ? truncate(description, 110) : "(no description)";
-  if (r.matchedHead.length) return `Covers ${r.matchedHead.map((w) => `"${w}"`).join(", ")}: ${desc}`;
+  // A match in the name or description needs no label: the card shows both.
+  if (r.matchedHead.length) return desc;
   if (r.matchedBody.length) return `Mentions ${r.matchedBody.map((w) => `"${w}"`).join(", ")} in its instructions: ${desc}`;
   return desc;
 }
@@ -117,16 +175,25 @@ export function contentHash(text: string): string {
   return createHash("sha256").update(norm).digest("hex").slice(0, 16);
 }
 
-/** Better original first: more stars, then more recent, then non-fork. */
+/** Better original first: more skills.sh installs, then more stars, then more recent, then non-fork. */
 function preferOriginal(a: ScoredCandidate, b: ScoredCandidate): number {
+  const ia = a.signals?.installs ?? -1;
+  const ib = b.signals?.installs ?? -1;
+  if (ia !== ib) return ib - ia;
   const sa = a.meta?.stars ?? -1;
   const sb = b.meta?.stars ?? -1;
   if (sa !== sb) return sb - sa;
   const pa = a.meta ? Date.parse(a.meta.pushedAt) : 0;
   const pb = b.meta ? Date.parse(b.meta.pushedAt) : 0;
   if (pa !== pb) return pb - pa;
-  return Number(a.meta?.fork ?? false) - Number(b.meta?.fork ?? false);
+  const fa = Number(a.meta?.fork ?? false);
+  const fb = Number(b.meta?.fork ?? false);
+  if (fa !== fb) return fa - fb;
+  // Same repo, mirrored folder: the plain skills/x beats .openclaw/skills/x.
+  return hiddenDepth(a.pathInRepo) - hiddenDepth(b.pathInRepo);
 }
+
+const hiddenDepth = (p: string) => p.split("/").filter((s) => s.startsWith(".")).length;
 
 /**
  * Collapse duplicates: same repo+path, same content hash, or same name+description
@@ -141,6 +208,8 @@ export function dedupe(cands: ScoredCandidate[]): ScoredCandidate[] {
       `path:${c.repo.toLowerCase()}/${c.pathInRepo.toLowerCase()}`,
       `hash:${c.contentHash}`,
       `nd:${c.name.toLowerCase()}|${c.description.toLowerCase().replace(/\s+/g, " ").slice(0, 200)}`,
+      // The same skill mirrored in one repo for another tool, often with lightly reworded text.
+      `rn:${c.repo.toLowerCase()}|${c.format}|${c.name.toLowerCase()}`,
     ];
     const hit = keys.map((k) => index.get(k)).find((g) => g !== undefined);
     const g = hit ?? groups.push([]) - 1;

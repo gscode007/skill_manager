@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { GitHub, rateLimitWait, RateLimitedError } from "../src/core/github.ts";
-import { capPerRepo, contentHash, dedupe, finalScore, heuristicRelevance, maintenanceScore, qualityScore } from "../src/core/rank.ts";
-import { find, heuristicQueries, markInstalled, recordLastSearch } from "../src/core/scout.ts";
+import { capPerRepo, contentHash, dedupe, heuristicRelevance, maintenanceScore, qualityScore } from "../src/core/rank.ts";
+import { find, heuristicQueries, isNameMatch, looksLikeName, markInstalled, recordLastSearch } from "../src/core/scout.ts";
 import { parseAwesomeList, parseMarketplace, skillFilePath } from "../src/core/sources.ts";
 import { DEFAULT_CONFIG, loadLastSearch } from "../src/core/state.ts";
 import { queryTerms, stem } from "../src/core/text.ts";
@@ -56,6 +56,10 @@ describe("text", () => {
 
   it("builds search queries from the strong words", () => {
     expect(heuristicQueries("turn a website into a design system")[0]).toBe("website design system");
+    // Rewordings beyond the first, so skills described in other words still surface; a bare name stays one query.
+    expect(heuristicQueries("turn a website into a design system")).toEqual(expect.arrayContaining(["design system", "website design"]));
+    expect(heuristicQueries("write better git commit messages").length).toBeGreaterThanOrEqual(4);
+    expect(heuristicQueries("ponytail")).toEqual(["ponytail"]);
   });
 });
 
@@ -105,11 +109,6 @@ describe("maintenance and quality", () => {
     expect(qualityScore(meta("a/b", 5000), true, body)).toBeGreaterThan(qualityScore(meta("a/b", 0), false, "do it"));
   });
 
-  it("weights relevance 0.6, maintenance 0.2, quality 0.2", () => {
-    expect(finalScore(10, 1, 1)).toBe(1);
-    expect(finalScore(10, 0, 0)).toBe(0.6);
-    expect(finalScore(0, 1, 0)).toBe(0.2);
-  });
 });
 
 describe("dedupe", () => {
@@ -307,5 +306,49 @@ describe("find (mocked GitHub)", () => {
 
     await recordLastSearch(env, r);
     expect((await loadLastSearch(env))?.results[0]).toMatchObject({ n: 1, name: "commit-msg", repo: "good/commit", pathInRepo: "skills/commit-msg" });
+  });
+
+  it("puts a skill searched by name first, even below the relevance bar, and keeps weaker ones under more", async () => {
+    const env = tempEnv();
+    const skill = (name: string, desc: string) => `---\nname: ${name}\ndescription: ${desc}\n---\n# ${name}\n\n- step one\n`;
+    const files: Record<string, string> = {
+      "lists/awesome/HEAD/README.md": [
+        "- [frontend-design](https://github.com/a/fd/tree/main/frontend-design) - Bold UI",
+        "- [frontend-tests](https://github.com/b/ft/tree/main/frontend-tests) - Frontend unit tests and design checks",
+      ].join("\n"),
+      "a/fd/main/frontend-design/SKILL.md": skill("frontend-design", "Make interfaces that look distinctive"),
+      "b/ft/main/frontend-tests/SKILL.md": skill("frontend-tests", "Write frontend unit tests; check the design"),
+    };
+    const fetchImpl = (async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.startsWith("https://raw.githubusercontent.com/")) {
+        const body = files[url.slice("https://raw.githubusercontent.com/".length)];
+        return new Response(body ?? "nf", { status: body ? 200 : 404 });
+      }
+      if (url.includes("/search/repositories")) return Response.json({ items: [] });
+      return new Response("{}", { status: 404 });
+    }) as typeof fetch;
+
+    const r = await find(env, {
+      query: "frontend-design",
+      mode: "heuristic",
+      installed: [],
+      github: new GitHub({ fetchImpl }),
+      config: { ...DEFAULT_CONFIG, minRelevance: 9.5, sources: [{ kind: "awesome-list", repo: "lists/awesome", path: "README.md" }] },
+    });
+    expect(r.results[0]).toMatchObject({ name: "frontend-design", nameMatch: true });
+    expect(r.results.filter((c) => !c.nameMatch)).toEqual([]);
+    expect(r.more.map((c) => c.name)).toEqual(["frontend-tests"]);
+  });
+});
+
+describe("name matching", () => {
+  it("matches names ignoring case and separators, and prefixes only for longer queries", () => {
+    expect(isNameMatch("Frontend Design", "frontend-design")).toBe(true);
+    expect(isNameMatch("frontend-design", "frontend-design-pro")).toBe(true);
+    expect(isNameMatch("pdf", "pdf-tools")).toBe(false);
+    expect(isNameMatch("pdf", "PDF")).toBe(true);
+    expect(looksLikeName("frontend-design")).toBe(true);
+    expect(looksLikeName("turn a website into a design system")).toBe(false);
   });
 });

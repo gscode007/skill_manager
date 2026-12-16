@@ -14,6 +14,8 @@ export interface Pointer {
   hint: string;
   source: string;
   meta?: RepoMeta;
+  /** skills.sh install count, when the pointer came from there: decides which name matches get fetched first. */
+  installs?: number;
 }
 
 const GH_LINK = /\[([^\]]+)\]\((https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/(?:tree|blob)\/([^/\s)]+)\/([^\s)#?]+))\)/g;

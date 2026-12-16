@@ -50,6 +50,8 @@ export interface RepoMeta {
   fork: boolean;
   archived: boolean;
   description: string;
+  /** When the repo was created; with stars, gives the stars-per-day trending signal. */
+  createdAt?: string;
 }
 
 /** A candidate after its SKILL.md (or .mdc) has been fetched and scored. */
@@ -72,6 +74,20 @@ export interface ScoredCandidate extends SkillCandidate {
   installed?: { as: string; tool: ToolId; sameContent: boolean };
   /** Installed by this tool from the same repo/path, and upstream changed. */
   upgrade?: boolean;
+  /** Its name is what the user typed: shown first, whatever its relevance score. */
+  nameMatch?: boolean;
+  /** Signals from outside GitHub. Absent = not looked up; installs 0 = looked up on skills.sh, not listed. */
+  signals?: { installs?: number; hnPosts?: number; hnPoints?: number; hnRecentPoints?: number };
+  /** 0–1 from skills.sh installs, GitHub stars and Hacker News points. */
+  popularity?: number;
+  /** Relevance band: strong (8+) results sort above good ones, whatever their popularity. */
+  tier?: "strong" | "good";
+  /** Talked about on Hacker News in the last 30 days. */
+  trending?: boolean;
+  /** A strong, well-made match that people notice (stars, posts) but few install yet. */
+  underused?: boolean;
+  /** Trending feed only: GitHub stars gained per day since the repo was created. */
+  starsPerDay?: number;
 }
 
 export interface CheckResult {

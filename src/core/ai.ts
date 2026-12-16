@@ -82,7 +82,7 @@ export async function expandQuery(cfg: Config, description: string): Promise<Exp
     cfg,
     "You write GitHub search queries for finding AI agent skills (SKILL.md files for Claude Code / Codex, .mdc rules for Cursor). Answer in JSON.",
     `Someone wants a skill that will: ${description}\n\n` +
-      "Give 3-5 short search phrasings (2-4 words each, the words a skill author would put in the skill's name or description) " +
+      "Give 5 short search phrasings (2-4 words each, the words a skill author would put in the skill's name or description; vary the wording, e.g. synonyms and the output format) " +
       "and 5-10 single keywords or synonyms. No quotes, no GitHub qualifiers.\n" +
       'Reply as JSON: {"queries": ["..."], "keywords": ["..."]}',
     1000,

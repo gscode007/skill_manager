@@ -199,6 +199,7 @@ export interface GhRepo {
   archived: boolean;
   description: string | null;
   default_branch?: string;
+  created_at?: string;
 }
 
 export function toRepoMeta(r: GhRepo): RepoMeta {
@@ -210,6 +211,7 @@ export function toRepoMeta(r: GhRepo): RepoMeta {
     fork: r.fork,
     archived: r.archived,
     description: r.description ?? "",
+    ...(r.created_at ? { createdAt: r.created_at } : {}),
   };
 }
 

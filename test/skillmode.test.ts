@@ -42,6 +42,7 @@ const rawResult = (names: string[]): FindResult => ({
   mode: "raw",
   queries: ["q"],
   results: names.map(cand),
+  more: [],
   alreadyInstalled: [],
   considered: names.length,
   githubSignedIn: false,

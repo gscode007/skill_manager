@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { MOTION, StatusDot } from "./ui.tsx";
 
 /** Bottom sheet over the widget, for install/update progress. Escape closes it unless the work is still running. */
-export function Sheet({ title, onClose, canClose, children }: { title: ReactNode; onClose: () => void; canClose: boolean; children: ReactNode }) {
+export function Sheet({ title, onClose, canClose, children, footer }: { title: ReactNode; onClose: () => void; canClose: boolean; children: ReactNode; footer?: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && canClose) onClose();
@@ -35,6 +35,7 @@ export function Sheet({ title, onClose, canClose, children }: { title: ReactNode
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+        {footer && <div className="flex shrink-0 items-center gap-2 border-t border-line px-4 py-3">{footer}</div>}
       </div>
     </div>
   );

@@ -247,6 +247,58 @@ function haltMessage(name: string, verb: string): string {
 }
 
 // ---------------------------------------------------------------------------
+// preview
+
+export interface PreviewResult {
+  name: string;
+  description: string;
+  source: string;
+  mainFile: string;
+  /** The skill file as published (cut at PREVIEW_MAX_CHARS). */
+  text: string;
+  truncated: boolean;
+  files: { path: string; bytes: number }[];
+  scan: ScanResult;
+}
+
+const PREVIEW_MAX_CHARS = 60_000;
+
+/**
+ * Look before installing: download a GitHub skill to quarantine, run the static scan, read its
+ * files, then delete the copy. Nothing is installed or kept, and nothing goes to the AI provider
+ * (its review runs at install time, as before).
+ */
+export async function preview(env: Env, o: { url: string; github?: GitHub; config?: Config; onProgress?: (m: string) => void }): Promise<PreviewResult> {
+  const say = o.onProgress ?? (() => undefined);
+  const cfg = o.config ?? (await loadConfig(env));
+  const gh = o.github ?? (await defaultGitHub(env, cfg));
+  const source = parseGitHubUrl(o.url);
+  say(`fetching ${describeSource(source)}`);
+  const d = await download(env, gh, source);
+  try {
+    const scan = await scanDownloaded(d, cfg, false, say);
+    const text = await fs.readFile(path.join(d.dir, d.mainFile), "utf8");
+    const files = await Promise.all(
+      Object.keys(d.files)
+        .sort()
+        .map(async (f) => ({ path: f, bytes: (await fs.stat(path.join(d.dir, f))).size })),
+    );
+    return {
+      name: d.upstreamName,
+      description: d.description,
+      source: describeSource(source),
+      mainFile: d.mainFile,
+      text: text.slice(0, PREVIEW_MAX_CHARS),
+      truncated: text.length > PREVIEW_MAX_CHARS,
+      files,
+      scan,
+    };
+  } finally {
+    await fs.rm(d.dir, { recursive: true, force: true });
+  }
+}
+
+// ---------------------------------------------------------------------------
 // install
 
 export async function install(env: Env, o: InstallOptions): Promise<InstallOutcome> {
@@ -480,6 +532,8 @@ export interface UninstallOptions {
   tool?: ToolId;
   /** Also remove skills this tool did not install (never plugin/system ones). */
   force?: boolean;
+  /** Exact folder/file to remove, for when several skills share a name (cleanup of duplicates). Must be an installed, writable skill. */
+  path?: string;
 }
 
 export type UninstallOutcome =
@@ -492,8 +546,16 @@ export async function uninstall(env: Env, o: UninstallOptions): Promise<Uninstal
   const mine = manifest.filter((m) => m.name.toLowerCase() === lower && (!o.tool || m.tool === o.tool));
   if (mine.length > 1) return { status: "needs-choice", message: `${o.name} is installed for several tools; pick one with --tool:`, choices: mine.map((m) => `${m.tool} (${tildify(m.path, env.home)})`) };
 
-  let target: { path: string; tool: ToolId; name: string } | undefined = mine[0];
-  if (!target) {
+  let target: { path: string; tool: ToolId; name: string } | undefined = o.path ? undefined : mine[0];
+  if (o.path) {
+    const want = path.resolve(o.path);
+    const s = (await getInventory(env, o.tool ? [o.tool] : undefined)).tools.flatMap((t) => t.skills).find((x) => path.resolve(x.path) === want);
+    if (!s) throw new Error(`no installed skill at ${o.path}`);
+    if (s.readOnly) throw new Error(`${s.name} at ${o.path} comes from ${s.plugin ? `plugin ${s.plugin}` : "the tool itself"} and is read-only`);
+    const managed = manifest.some((m) => path.resolve(m.path) === want);
+    if (!managed && !o.force) throw new Error(`${s.name} wasn't installed by skill-manager, so it's left alone. Pass --force to move it to trash anyway.`);
+    target = { path: s.path, tool: s.tool, name: s.name };
+  } else if (!target) {
     const inv = (await getInventory(env, o.tool ? [o.tool] : undefined)).tools.flatMap((t) => t.skills);
     const found = inv.filter((s) => s.name.toLowerCase() === lower);
     if (!found.length) throw new Error(`no installed skill named ${o.name}`);

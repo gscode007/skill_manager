@@ -1,5 +1,8 @@
 // Browser-side helpers. Types come from the core as type-only imports, so no server code reaches the bundle.
 export type { FindResult } from "../../src/core/scout.ts";
+export type { TrendingResult } from "../../src/core/trending.ts";
+export type { PreviewResult } from "../../src/core/install.ts";
+export type { CleanupReport, CleanupSkill, DuplicateGroup } from "../../src/core/cleanup.ts";
 export type { InstallOutcome, ScanResult, UpdateOutcome, UninstallOutcome, Finding } from "../../src/core/install.ts";
 export type { ScoredCandidate, ToolId } from "../../src/core/types.ts";
 

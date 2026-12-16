@@ -20,6 +20,8 @@ export interface Config {
   repoTopics: string[];
   /** Optional AI step (DeepSeek). The key comes only from the DEEPSEEK_API_KEY env var, never this file. */
   ai: AiSettings;
+  /** Outside popularity sources. Each receives only search words or public repo/skill names. */
+  web: { skillsSh: boolean; hackerNews: boolean };
   cacheTtlHours: number;
   maxResults: number;
   minRelevance: number;
@@ -34,6 +36,7 @@ export const DEFAULT_CONFIG: Config = {
   ],
   repoTopics: ["claude-skills", "agent-skills", "claude-code-skills", "cursor-rules"],
   ai: DEFAULT_AI,
+  web: { skillsSh: true, hackerNews: true },
   cacheTtlHours: 24,
   maxResults: 8,
   minRelevance: 6,
@@ -48,7 +51,7 @@ export async function loadConfig(env: Env): Promise<Config> {
     return DEFAULT_CONFIG;
   }
   const { models: _ignored, ...rest } = user as Partial<Config> & { models?: unknown };
-  return { ...DEFAULT_CONFIG, ...rest, ai: { ...DEFAULT_AI, ...(user.ai ?? {}) } };
+  return { ...DEFAULT_CONFIG, ...rest, ai: { ...DEFAULT_AI, ...(user.ai ?? {}) }, web: { ...DEFAULT_CONFIG.web, ...(user.web ?? {}) } };
 }
 
 export async function writeJson(file: string, data: unknown): Promise<void> {

@@ -5,16 +5,22 @@ import { parseFrontmatter, skillMdProblems, str } from "./frontmatter.ts";
 import { aiAvailable, aiHost, expandQuery, rankWithAi } from "./ai.ts";
 import { AuthRequiredError, GitHub, RateLimitedError, ghToken, pMap } from "./github.ts";
 import {
+  blendedScore,
+  byTierThenScore,
   capPerRepo,
   contentHash,
   dedupe,
-  finalScore,
   heuristicRelevance,
   heuristicWhy,
+  isTrending,
+  isUnderused,
   maintenanceScore,
+  popularityScore,
   qualityScore,
+  tierOf,
   truncate,
 } from "./rank.ts";
+import { HOSTS, Web, hnBuzz, hnRepos, installsIndex, installsKey, skillsShSearch, type SkillsShHit } from "./signals.ts";
 import { codeSearch, curatedPointers, githubUrl, repoPointers, repoSearch, skillFilePath, type Pointer } from "./sources.ts";
 import { Cache, loadConfig, loadLastSearch, loadManifest, saveLastSearch, type Config, type LastSearch, type ManifestEntry } from "./state.ts";
 import { queryTerms, searchKeywords } from "./text.ts";
@@ -35,6 +41,8 @@ export interface FindOptions {
   onProgress?: (msg: string) => void;
   /** Injected for tests. */
   github?: GitHub;
+  /** skills.sh / Hacker News client. Injected for tests; when `github` is injected without it, outside sources are off. */
+  web?: Web;
   config?: Config;
 }
 
@@ -42,7 +50,10 @@ export interface FindResult {
   query: string;
   mode: FindMode;
   queries: string[];
+  /** Name matches (flagged nameMatch) first, then the ranked suggestions. Numbered for `skills install <n>`. */
   results: ScoredCandidate[];
+  /** Weaker candidates below the bar or past the limit, for a "show more" list. Not numbered. */
+  more: ScoredCandidate[];
   /** Strong matches you already have (dropped from results). */
   alreadyInstalled: ScoredCandidate[];
   /** Candidates fetched and judged. */
@@ -52,13 +63,46 @@ export interface FindResult {
   aiSent?: string;
   /** An AI call failed, so the data may or may not have arrived. */
   aiFailed?: boolean;
+  /** What was sent to skills.sh / Hacker News this run, if anything (privacy notice). */
+  webSent?: string;
   warnings: string[];
   suggestion?: string;
   elapsedMs: number;
 }
 
 const RAW_LIMIT = 15;
-const FETCH_CAP = 45;
+/** Candidate files downloaded and read per search (after a quick text pre-filter). */
+const FETCH_CAP = 90;
+/** Search rewordings per query: all go to repo search and skills.sh. */
+const PHRASINGS = 5;
+/** GitHub allows 10 code searches a minute; with the name and .mdc searches this stays at 6 per search. */
+const CODE_SEARCH_PHRASINGS = 4;
+const CODE_SEARCH_PER_PAGE = 100;
+/** skills.sh results per phrasing, and how many of their repos get opened. */
+const SKILLS_SH_LIMIT = 100;
+const SKILLS_SH_REPOS = 15;
+/** Candidates kept for repo metadata, popularity lookups and the AI ranking step. */
+const POOL_CAP = 60;
+const AI_RANK_CAP = 40;
+/** Lowest relevance worth listing under "show more". */
+const MORE_FLOOR = 3;
+const MORE_LIMIT = 25;
+
+const nameKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** A query of at most three words with no sentence-like filler could be a skill's name. */
+export function looksLikeName(query: string): boolean {
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  return words.length >= 1 && words.length <= 3 && nameKey(query).length >= 3;
+}
+
+/** "frontend design" matches frontend-design, Frontend_Design and frontend-design-pro; "pdf" matches pdf only. */
+export function isNameMatch(query: string, name: string): boolean {
+  const q = nameKey(query);
+  const n = nameKey(name);
+  if (!q || !n) return false;
+  return n === q || (q.length >= 5 && n.startsWith(q));
+}
 
 export async function find(env: Env, o: FindOptions): Promise<FindResult> {
   const t0 = Date.now();
@@ -69,6 +113,9 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
   const sent: string[] = [];
   let aiFailed = false;
   const gh = o.github ?? new GitHub({ token: await ghToken(), cache: Cache.for(env, cfg.cacheTtlHours) });
+  const web = o.web ?? (o.github ? undefined : new Web({ cache: Cache.for(env, cfg.cacheTtlHours) }));
+  const useSkillsSh = !!web && cfg.web?.skillsSh !== false;
+  const useHn = !!web && cfg.web?.hackerNews !== false;
   const warn = (e: unknown, what: string) => {
     const msg = e instanceof RateLimitedError || e instanceof AuthRequiredError ? e.message : `${what}: ${e instanceof Error ? e.message : String(e)}`;
     if (!warnings.includes(msg)) warnings.push(msg);
@@ -104,11 +151,22 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
   const tasks: Promise<Pointer[]>[] = [];
   for (const src of cfg.sources) tasks.push(curatedPointers(gh, src).catch((e) => (warn(e, `list ${src.repo}`), [])));
   if (gh.authed) {
-    for (const q of queries.slice(0, 3)) tasks.push(codeSearch(gh, q, "skill-md").catch((e) => (warn(e, "code search"), [])));
+    for (const q of queries.slice(0, CODE_SEARCH_PHRASINGS)) tasks.push(codeSearch(gh, q, "skill-md", CODE_SEARCH_PER_PAGE).catch((e) => (warn(e, "code search"), [])));
     tasks.push(codeSearch(gh, queries[0] as string, "cursor-mdc", 15).catch((e) => (warn(e, "code search (.mdc)"), [])));
   }
+  // A short query may be a skill's name ("frontend-design"): look for that name verbatim too.
+  const nameQuery = looksLikeName(o.query) ? o.query.trim() : "";
+  if (nameQuery) {
+    if (gh.authed) tasks.push(codeSearch(gh, `"${nameQuery}"`, "skill-md").catch((e) => (warn(e, "code search (name)"), [])));
+    tasks.push(
+      repoSearch(gh, nameQuery, 5)
+        .then(async (repos) => (await pMap(repos.slice(0, 3), 3, (m) => repoPointers(gh, m))).flatMap((x) => x ?? []))
+        .catch((e) => (warn(e, "repo search (name)"), [])),
+    );
+  }
   // Caller-written phrasings are usually sharper than our own keyword guesses: search one more of them.
-  for (const q of queries.slice(0, o.queries?.length ? 3 : 2)) {
+  // Every phrasing (fewer when not signed in, where the repo search limit is 10 a minute).
+  for (const q of queries.slice(0, gh.authed ? PHRASINGS : 2)) {
     tasks.push(
       repoSearch(gh, `${q} skill`, 8)
         .then(async (repos) => {
@@ -118,18 +176,66 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
         .catch((e) => (warn(e, "repo search"), [])),
     );
   }
+  // Beyond GitHub: skills.sh (what people install) and Hacker News (what people link to).
+  let shHits: SkillsShHit[] = [];
+  if (web && useSkillsSh) {
+    say("searching skills.sh (sends your search words)");
+    tasks.push(
+      // The words as typed, plus each rewording: skills.sh matches names and short descriptions only.
+      pMap([...new Set([o.query.trim(), ...queries].map((q) => q.toLowerCase()))].slice(0, PHRASINGS + 1), 3, (q) => skillsShSearch(web, q, SKILLS_SH_LIMIT))
+        .then((lists) => {
+          shHits = lists.flatMap((l) => l ?? []);
+          if (!lists.some(Boolean)) warnings.push("skills.sh search failed; install counts may be missing.");
+          return skillsShPointers(gh, shHits, SKILLS_SH_REPOS);
+        })
+        .catch((e) => (warn(e, "skills.sh search"), [])),
+    );
+  }
+  if (web && useHn) {
+    say("searching Hacker News (sends your search words)");
+    tasks.push(
+      hnRepos(web, o.query, 6)
+        .then(async (hits) => {
+          const metas = await pMap(hits, 3, (h) => gh.repoMeta(h.repo));
+          const found = await pMap(metas.filter((m): m is RepoMeta => !!m), 3, (m) => repoPointers(gh, m));
+          return found.flatMap((x) => x ?? []).map((p) => ({ ...p, source: "hacker-news" }));
+        })
+        .catch((e) => (warn(e, "Hacker News search"), [])),
+    );
+  }
   const pointers = uniquePointers((await Promise.all(tasks)).flat());
 
   // 3. Pre-filter on what we know before fetching (list text, path), then fetch content.
-  const pre = pointers
-    .map((p) => ({ p, r: relevanceOf({ name: lastSeg(p.pathInRepo) || p.repo.split("/")[1] || "", description: p.hint, body: "" }).relevance }))
-    .filter((x) => x.r >= 1.5 || x.p.source === "code-search")
-    .sort((a, b) => b.r - a.r)
-    .slice(0, FETCH_CAP);
+  //    Pointers whose folder is the name the user typed are always fetched, ahead of the rest.
+  const named = (p: Pointer) => !!nameQuery && isNameMatch(nameQuery, lastSeg(p.pathInRepo) || p.repo.split("/")[1] || "");
+  const scoredPointers = pointers.map((p) => ({
+    p,
+    r: relevanceOf({ name: lastSeg(p.pathInRepo) || p.repo.split("/")[1] || "", description: p.hint, body: "" }).relevance,
+  }));
+  // A short name can match hundreds of copies: fetch the most-installed ones first, so the original isn't cut.
+  // One repo often mirrors a skill under a tool folder (.openclaw/skills/x, .cursor/...): fetch one copy, the plain one.
+  const seenNamed = new Set<string>();
+  const byName = scoredPointers
+    .filter((x) => named(x.p))
+    .sort((a, b) => (b.p.installs ?? -1) - (a.p.installs ?? -1) || hiddenDepth(a.p.pathInRepo) - hiddenDepth(b.p.pathInRepo))
+    .filter((x) => {
+      const k = `${x.p.repo.toLowerCase()}|${x.p.format}|${nameKey(lastSeg(x.p.pathInRepo))}`;
+      return !seenNamed.has(k) && !!seenNamed.add(k);
+    })
+    .slice(0, 10);
+  const pre = [
+    ...byName,
+    ...scoredPointers
+      // Code search and skills.sh already matched the words against the skill's text: keep their hits.
+      .filter((x) => !named(x.p) && (x.r >= 1.5 || x.p.source.includes("code-search") || x.p.source.includes("skills.sh")))
+      .sort((a, b) => b.r - a.r)
+      .slice(0, FETCH_CAP),
+  ];
   say(`fetching ${pre.length} of ${pointers.length} candidates`);
   const adapters = createAdapters(env);
   const fetched = (
-    await pMap(pre, 10, async ({ p }) => {
+    // raw.githubusercontent.com has no API quota, so fetch wide.
+    await pMap(pre, 20, async ({ p }) => {
       const text = await gh.raw(p.repo, p.ref, skillFilePath(p));
       return text ? toCandidate(p, text, adapters) : undefined;
     })
@@ -141,12 +247,15 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
     const r = relevanceOf({ name: c.name, description: c.description, body: bodyOf(c.excerpt) });
     c.relevance = r.relevance;
     c.why = heuristicWhy(r, c.description);
+    if (nameQuery && (isNameMatch(nameQuery, c.name) || isNameMatch(nameQuery, lastSeg(c.pathInRepo)))) c.nameMatch = true;
   }
-  const floor = mode === "raw" ? 3 : mode === "ai" ? 4 : cfg.minRelevance;
-  let pool = fetched.filter((c) => c.relevance >= floor).sort((a, b) => b.relevance - a.relevance);
+  // Suggestions must clear `bar`; anything from MORE_FLOOR up can still appear under "show more".
+  const bar = mode === "raw" ? 3 : cfg.minRelevance;
+  const nameHits = fetched.filter((c) => c.nameMatch);
+  let pool = fetched.filter((c) => !c.nameMatch && c.relevance >= MORE_FLOOR).sort((a, b) => b.relevance - a.relevance);
 
   if (mode === "ai" && pool.length) {
-    pool = pool.slice(0, 25);
+    pool = pool.slice(0, AI_RANK_CAP);
     say(`ranking ${pool.length} candidates with ${cfg.ai.model} (sends your search text and their public GitHub text to ${aiHost(cfg)})`);
     if (!sent.length) sent.push("your search text");
     sent.push(`${pool.length} public GitHub skill texts`);
@@ -166,48 +275,70 @@ export async function find(env: Env, o: FindOptions): Promise<FindResult> {
       aiFailed = true;
       warn(e, "AI ranking (used keyword ranking instead)");
     }
-    pool = pool.filter((c) => c.relevance >= cfg.minRelevance);
+    pool = pool.filter((c) => c.relevance >= MORE_FLOOR);
   }
+  // Bounded so the stars/activity lookups below stay a few dozen requests.
+  pool = [...nameHits.slice(0, 10), ...pool.slice(0, POOL_CAP)];
 
   // 5. Repo metadata for survivors, then maintenance/quality/score.
   const needMeta = [...new Set(pool.filter((c) => !c.meta).map((c) => c.repo))];
   if (needMeta.length) say(`reading ${needMeta.length} repos' stars and activity`);
   const metas = new Map<string, RepoMeta>();
-  await pMap(needMeta, 6, async (repo) => {
+  await pMap(needMeta, 10, async (repo) => {
     try {
       metas.set(repo, await gh.repoMeta(repo));
     } catch (e) {
       warn(e, `repo info ${repo}`);
     }
   });
+  for (const c of pool) c.meta ??= metas.get(c.repo);
+  if (web && (useSkillsSh || useHn)) await addSignals(web, pool, shHits, { skillsSh: useSkillsSh, hn: useHn }, say, warn);
   for (const c of pool) {
-    c.meta ??= metas.get(c.repo);
     c.maintenance = maintenanceScore(c.meta);
     c.quality = qualityScore(c.meta, c.wellFormed, bodyOf(c.excerpt));
-    c.score = finalScore(c.relevance, c.maintenance, c.quality);
+    c.popularity = popularityScore(c);
+    c.score = blendedScore(c.relevance, c.popularity, c.maintenance);
+    c.tier = tierOf(c.relevance);
+    if (isTrending(c)) c.trending = true;
+    if (isUnderused(c)) c.underused = true;
   }
 
   // 6. Dedupe, mark what's installed, cut to the limit.
   const manifest = await loadManifest(env);
   const marked = await markInstalled(dedupe(pool), o.installed, manifest);
-  marked.sort((a, b) => b.score - a.score);
+  marked.sort(byTierThenScore);
   const alreadyInstalled = marked.filter((c) => c.installed && !c.upgrade);
   const fresh = marked.filter((c) => !c.installed || c.upgrade);
+  // Name matches lead, unranked by the bar and the per-repo cap: the user asked for them.
+  // Among them, the most used and talked-about copy comes first (usually the original).
+  const byNameFirst = fresh
+    .filter((c) => c.nameMatch)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+  const ranked = fresh.filter((c) => !c.nameMatch);
   // Raw mode keeps a few more per repo (Claude judges them), but one collection must not crowd out everything else.
-  const diverse = capPerRepo(fresh, mode === "raw" ? 3 : 2);
+  const diverse = capPerRepo(
+    ranked.filter((c) => c.relevance >= bar),
+    mode === "raw" ? 3 : 2,
+  );
   const limit = mode === "raw" ? (o.limit ?? RAW_LIMIT) : Math.min(o.limit ?? cfg.maxResults, cfg.maxResults);
-  const results = diverse.slice(0, limit);
+  const suggestions = diverse.slice(0, limit);
+  const results = [...byNameFirst, ...suggestions];
+  const shown = new Set(results.map((c) => c.url));
+  const more = ranked.filter((c) => !shown.has(c.url)).slice(0, MORE_LIMIT);
 
   const res: FindResult = {
     query: o.query,
     mode,
     queries,
     results,
+    more,
     alreadyInstalled,
     considered: fetched.length,
     githubSignedIn: gh.authed,
     ...(sent.length ? { aiSent: `${sent.join(" and ")} to ${aiHost(cfg)}` } : {}),
     ...(aiFailed ? { aiFailed } : {}),
+    ...(web && webSentNote(web) ? { webSent: webSentNote(web) } : {}),
     warnings,
     elapsedMs: Date.now() - t0,
   };
@@ -235,6 +366,11 @@ export function skillModeJson(r: FindResult, excerptChars = 700) {
       heuristicRelevance: c.relevance,
       maintenance: c.maintenance,
       quality: c.quality,
+      ...(c.signals?.installs !== undefined ? { installs: c.signals.installs } : {}),
+      ...(c.signals?.hnPoints ? { hackerNewsPoints: c.signals.hnPoints } : {}),
+      ...(c.popularity !== undefined ? { popularity: c.popularity } : {}),
+      ...(c.trending ? { trending: true } : {}),
+      ...(c.underused ? { underused: true } : {}),
       ...(c.upgrade ? { updateAvailable: true } : {}),
       description: c.description,
       excerpt: truncate(bodyOf(c.excerpt).replace(/\n{3,}/g, "\n\n").trim(), excerptChars),
@@ -308,10 +444,13 @@ export function heuristicQueries(description: string): string[] {
     const q = words.slice(0, 2).join(" ");
     if (words.length === 2 && !qs.includes(q)) qs.push(q);
   }
-  return qs.slice(0, 3);
+  // More rewordings, so a skill described in other words still surfaces: the top three, then keyword pairs.
+  const extra = [kw.slice(0, 3).join(" "), ...kw.slice(1).map((w) => `${kw[0]} ${w}`), ...(kw.length > 2 ? [`${kw[1]} ${kw[2]}`] : [])];
+  for (const q of extra) if (q.includes(" ") && !qs.includes(q)) qs.push(q);
+  return qs.slice(0, PHRASINGS);
 }
 
-function toCandidate(p: Pointer, text: string, adapters: ReturnType<typeof createAdapters>): ScoredCandidate {
+export function toCandidate(p: Pointer, text: string, adapters: ReturnType<typeof createAdapters>): ScoredCandidate {
   const fm = parseFrontmatter(text);
   const fmText = text.slice(0, text.length - fm.body.length);
   const body = fm.body.split("\n").slice(0, 60).join("\n");
@@ -348,6 +487,7 @@ function uniquePointers(ps: Pointer[]): Pointer[] {
       prev.hint += ` ${p.hint}`;
       if (!prev.meta && p.meta) prev.meta = p.meta;
       if (prev.ref === "HEAD" && p.ref !== "HEAD") prev.ref = p.ref;
+      if (p.installs !== undefined) prev.installs = Math.max(prev.installs ?? 0, p.installs);
       if (!prev.source.split(",").includes(p.source)) prev.source += `,${p.source}`;
     }
   }
@@ -389,5 +529,87 @@ function suggestion(query: string, installedHits: number): string {
     : `${base} Try fewer, more specific words, e.g. the file type or tool involved (${kw.slice(0, 2).join(" ")} …).`;
 }
 
+/**
+ * skills.sh names a repo and a skill id; find that skill's folder in the repo tree.
+ * Only the most-installed repos, to keep GitHub calls bounded.
+ */
+async function skillsShPointers(gh: GitHub, hits: SkillsShHit[], repoCap = 6): Promise<Pointer[]> {
+  const best = new Map<string, number>();
+  for (const h of hits) best.set(h.repo, Math.max(best.get(h.repo) ?? 0, h.installs));
+  const repos = [...best].sort((a, b) => b[1] - a[1]).slice(0, repoCap).map(([r]) => r);
+  const found = await pMap(repos, 3, async (repo) => {
+    const want = new Map(hits.filter((h) => h.repo === repo).map((h) => [nameKey(h.skillId), h]));
+    const out: Pointer[] = [];
+    for (const f of await gh.tree(repo)) {
+      if (!/(^|\/)SKILL\.md$/.test(f) || /(^|\/)(node_modules|\.git|upstream|test|tests|fixtures)\//.test(f)) continue;
+      const dir = path.posix.dirname(f) === "." ? "" : path.posix.dirname(f);
+      const h = want.get(nameKey(lastSeg(dir) || (repo.split("/")[1] ?? "")));
+      if (h) out.push({ repo, ref: "HEAD", pathInRepo: dir, format: "skill-md", hint: `${h.skillId} ${h.name}`, source: "skills.sh", installs: h.installs });
+    }
+    return out;
+  });
+  return found.flatMap((x) => x ?? []);
+}
+
+/**
+ * Popularity signals for the pool: skills.sh installs (from the search hits, then a name lookup
+ * for the rest) and Hacker News posts linking each repo. Failures only cost the signal.
+ */
+async function addSignals(
+  web: Web,
+  pool: ScoredCandidate[],
+  shHits: SkillsShHit[],
+  use: { skillsSh: boolean; hn: boolean },
+  say: (m: string) => void,
+  warn: (e: unknown, what: string) => void,
+): Promise<void> {
+  if (use.skillsSh) {
+    const idx = installsIndex(shHits);
+    const lookup = (c: ScoredCandidate) => idx.get(installsKey(c.repo, c.name)) ?? idx.get(installsKey(c.repo, lastSeg(c.pathInRepo)));
+    const missing = [...new Set(pool.filter((c) => lookup(c) === undefined).map((c) => c.name))].slice(0, 30);
+    if (missing.length) say(`looking up installs for ${missing.length} skills on skills.sh (sends their public names)`);
+    const looked = new Set<string>();
+    await pMap(missing, 5, async (name) => {
+      try {
+        for (const [k, v] of installsIndex(await skillsShSearch(web, name, 20))) idx.set(k, Math.max(idx.get(k) ?? 0, v));
+        looked.add(name);
+      } catch (e) {
+        warn(e, "skills.sh installs");
+      }
+    });
+    for (const c of pool) {
+      const n = lookup(c);
+      // Looked up by name and not listed: skills.sh has no installs for it.
+      if (n !== undefined || looked.has(c.name)) c.signals = { ...c.signals, installs: n ?? 0 };
+    }
+  }
+  if (use.hn) {
+    const repos = [...new Set(pool.map((c) => c.repo))].slice(0, 30);
+    if (repos.length) say(`checking Hacker News for ${repos.length} repos (sends their public names)`);
+    const buzz = new Map<string, Awaited<ReturnType<typeof hnBuzz>>>();
+    await pMap(repos, 6, async (r) => {
+      try {
+        buzz.set(r, await hnBuzz(web, r));
+      } catch (e) {
+        warn(e, "Hacker News");
+      }
+    });
+    for (const c of pool) {
+      const b = buzz.get(c.repo);
+      if (b) c.signals = { ...c.signals, hnPosts: b.posts, hnPoints: b.points, hnRecentPoints: b.recentPoints };
+    }
+  }
+}
+
+/** Privacy line for what went to the outside sources this run. */
+function webSentNote(web: Web): string {
+  const parts: string[] = [];
+  if (web.contacted.has(HOSTS.skillsSh)) parts.push(`your search words and public skill names to ${HOSTS.skillsSh}`);
+  if (web.contacted.has(HOSTS.hackerNews)) parts.push(`your search words and public repo names to ${HOSTS.hackerNews}`);
+  return parts.join("; ");
+}
+
 const lastSeg = (p: string) => p.split("/").filter(Boolean).pop() ?? "";
-const bodyOf = (excerpt: string) => parseFrontmatter(excerpt).body;
+/** Path segments that start with a dot: tool mirrors like .openclaw/skills/x rank after skills/x. */
+const hiddenDepth = (p: string) => p.split("/").filter((s) => s.startsWith(".")).length;
+export const bodyOf = (excerpt: string) => parseFrontmatter(excerpt).body;
